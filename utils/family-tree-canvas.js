@@ -4,8 +4,7 @@ const MAX_SCALE = 2;
 const VIEW_PADDING = 24;
 const OVERVIEW_SCALE = 0.25;
 
-function roundRect(ctx, x, y, width, height) {
-  const radius = 7;
+function roundRect(ctx, x, y, width, height, radius = 8) {
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
   ctx.lineTo(x + width - radius, y);
@@ -130,7 +129,9 @@ export default class FamilyTreeCanvas {
     ctx.translate(this.x, this.y);
     ctx.scale(scale, scale);
     ctx.lineWidth = (scale < OVERVIEW_SCALE ? 0.5 : 1.2) / scale;
-    ctx.strokeStyle = '#b6cce0';
+    ctx.strokeStyle = '#b8af9b';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
 
     layout.rows.forEach((row, depth) => {
@@ -179,40 +180,62 @@ export default class FamilyTreeCanvas {
     const person = this.nodes[node.id];
     const y = node.y - NODE_HEIGHT / 2;
     const centerX = node.x + NODE_WIDTH / 2;
+    const selected = node.id === this.selectedId;
 
     ctx.fillStyle = person.color;
     // 全谱概览只绘制色块，放大后再绘制圆角和姓名。
     if (scale < OVERVIEW_SCALE) {
       ctx.fillRect(node.x, y, NODE_WIDTH, NODE_HEIGHT);
-      if (node.id === this.selectedId) {
+      if (selected) {
         ctx.lineWidth = 2 / scale;
-        ctx.strokeStyle = '#183d67';
+        ctx.strokeStyle = '#9b4f3e';
         ctx.strokeRect(node.x, y, NODE_WIDTH, NODE_HEIGHT);
       }
       return;
     }
+    // 使用实色和细线呈现谱签，避免每帧为节点绘制阴影和渐变。
     roundRect(ctx, node.x, y, NODE_WIDTH, NODE_HEIGHT);
+    ctx.fillStyle = selected ? '#fff6e8' : '#fffdf7';
     ctx.fill();
-    if (node.id === this.selectedId) {
-      ctx.lineWidth = 3 / scale;
-      ctx.strokeStyle = '#183d67';
+    ctx.lineWidth = (selected ? 2 : 1) / scale;
+    ctx.strokeStyle = selected ? '#9b4f3e' : node.id === 0 ? '#ae9060' : '#d8d0bf';
+    ctx.stroke();
+    if (selected) {
+      roundRect(ctx, node.x - 3, y - 3, NODE_WIDTH + 6, NODE_HEIGHT + 6, 10);
+      ctx.lineWidth = 1 / scale;
+      ctx.strokeStyle = '#d9b99a';
       ctx.stroke();
     }
-    ctx.fillStyle = '#fff';
+
+    ctx.fillStyle = node.id === 0 ? '#9b4f3e' : person.color;
+    ctx.fillRect(centerX - 10, y + 5, 20, 2);
+    roundRect(ctx, node.x + 13, y + 13, NODE_WIDTH - 26, 18, 4);
+    ctx.fillStyle = person.tint;
+    ctx.fill();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.fillStyle = person.color;
     ctx.font = '10px sans-serif';
-    ctx.fillText(`第${person.level}世`, centerX, y + 12, NODE_WIDTH - 12);
+    ctx.fillText(`第${person.level}世`, centerX, y + 22, NODE_WIDTH - 30);
     const characters = person.nameCharacters;
-    const nameHeight = NODE_HEIGHT - 60;
-    const lineHeight = Math.min(22, nameHeight / characters.length);
-    const firstY = y + 28 + (nameHeight - (characters.length - 1) * lineHeight) / 2;
-    ctx.font = `${Math.min(18, lineHeight - 2)}px sans-serif`;
+    const nameHeight = NODE_HEIGHT - 72;
+    const lineHeight = Math.min(24, nameHeight / characters.length);
+    const firstY = y + 40 + (nameHeight - (characters.length - 1) * lineHeight) / 2;
+    ctx.fillStyle = person.sex === 2 ? '#794c42' : '#2b473a';
+    ctx.font = `${Math.min(20, lineHeight - 2)}px serif`;
     characters.forEach((character, index) => {
       ctx.fillText(character, centerX, firstY + index * lineHeight);
     });
-    ctx.font = '10px sans-serif';
-    ctx.fillText(`后代${person.descendantCount}人`, centerX, y + NODE_HEIGHT - 14, NODE_WIDTH - 8);
+
+    ctx.beginPath();
+    ctx.moveTo(node.x + 12, y + NODE_HEIGHT - 29);
+    ctx.lineTo(node.x + NODE_WIDTH - 12, y + NODE_HEIGHT - 29);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#e9e1d2';
+    ctx.stroke();
+    ctx.fillStyle = '#7b6f58';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(`后代${person.descendantCount}人`, centerX, y + NODE_HEIGHT - 14, NODE_WIDTH - 12);
   }
 
   hitTest(point) {

@@ -1,9 +1,9 @@
 import { formatTreeData } from './util';
 
-export const NODE_WIDTH = 64;
-export const NODE_HEIGHT = 144;
-export const COLUMN_GAP = 24;
-export const ROW_GAP = 56;
+export const NODE_WIDTH = 72;
+export const NODE_HEIGHT = 156;
+export const COLUMN_GAP = 28;
+export const ROW_GAP = 52;
 
 // 只建立轻量索引，不递归复制每个人的整棵子树。
 export function createFamilyTree(root) {
@@ -19,9 +19,11 @@ export function createFamilyTree(root) {
       raw,
       parentId,
       level,
+      sex: female ? 2 : 1,
       name,
       nameCharacters: Array.from(name),
-      color: female ? (raw.star ? '#e86f51' : '#ef967c') : raw.star ? '#527efb' : '#3496eb',
+      color: female ? (raw.star ? '#914f43' : '#ad746a') : raw.star ? '#315847' : '#537c6b',
+      tint: female ? '#f5e7e2' : '#e8efe7',
       children: [],
       descendantCount: 0,
     };

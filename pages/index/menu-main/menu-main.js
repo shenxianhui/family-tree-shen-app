@@ -15,6 +15,7 @@ Page({
     loading: true,
     errorText: '',
     totalCount: 0,
+    generationCount: 0,
     scaleLabel: 100,
     searchVal: '',
     searching: false,
@@ -25,7 +26,10 @@ Page({
   onLoad() {
     this._nodes = createFamilyTree(ancestors);
     this._matches = [];
-    this.setData({ totalCount: this._nodes.length });
+    this.setData({
+      totalCount: this._nodes.length,
+      generationCount: this._nodes.reduce((level, node) => Math.max(level, node.level), 0),
+    });
   },
 
   onReady() {
@@ -165,6 +169,8 @@ Page({
     return this._matches.slice(0, limit).map(node => ({
       id: node.id,
       name: node.name,
+      initial: node.nameCharacters[0],
+      female: node.sex === 2,
       level: node.level,
       parent: node.parentId === null ? '始祖' : this._nodes[node.parentId].name,
     }));
