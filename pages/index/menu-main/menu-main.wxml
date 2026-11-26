@@ -1,29 +1,74 @@
-<!-- 树形图 -->
 <view class="tree">
-	<van-dialog id="van-dialog" use-title-slot use-slot>
-		<view class="dlg-title">提 示</view>
-		<view class="dlg-content">
-			<view>由于数据较多, 当前页可能存在卡顿现象, 请勿频繁操作 (缩放、拖动)</view>
-			<!-- <view>请勿频繁操作（缩放、拖动）</view> -->
-		</view>
-	</van-dialog>
+  <view class="search-bar">
+    <input
+      class="search-input"
+      value="{{searchVal}}"
+      placeholder="搜索姓名，定位族人"
+      confirm-type="search"
+      adjust-position="{{false}}"
+      bindinput="changeSearch"
+      bindconfirm="searchPeople"
+    />
+    <text wx:if="{{searchVal}}" class="search-clear" bindtap="clearSearch">清除</text>
+  </view>
+  <view class="summary">全谱 {{totalCount}} 人</view>
 
-	<view wx:if="{{loading}}" class="loading-wrap">
-		<van-loading
-			size="50rpx"
-			text-size="40rpx"
-			vertical
-			color="#1989fa"
-		>
-			<view class="loading-label">加载中...</view>
-		</van-loading>
-	</view>
+  <view class="canvas-wrap">
+    <canvas
+      id="family-tree"
+      type="2d"
+      class="family-canvas"
+      bindtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtouchcancel="onTouchCancel"
+    ></canvas>
+    <view wx:if="{{loading || errorText}}" class="canvas-message">
+      <text>{{errorText || '族谱加载中…'}}</text>
+      <button wx:if="{{errorText}}" size="mini" bindtap="initCanvas">重试</button>
+    </view>
+    <view wx:if="{{searchVal}}" class="search-panel">
+      <view class="search-summary">
+        {{searching ? '正在查找…' : searchCount ? '找到 ' + searchCount + ' 人，点击定位' :
+        '未找到匹配的族人'}}
+      </view>
+      <scroll-view
+        wx:if="{{searchResults.length}}"
+        class="search-list"
+        style="height: {{searchResults.length > 4 ? 520 : searchResults.length * 130}}rpx;"
+        scroll-y
+        lower-threshold="60"
+        bindscrolltolower="loadMoreResults"
+      >
+        <view
+          wx:for="{{searchResults}}"
+          wx:key="id"
+          class="search-result"
+          data-id="{{item.id}}"
+          bindtap="locatePerson"
+        >
+          <text class="result-name">{{item.name}}</text>
+          <text class="result-info"
+            >第{{item.level}}世 · {{item.parent === '始祖' ? '始祖' : '父亲：' + item.parent}}</text
+          >
+        </view>
+        <view
+          wx:if="{{searchCount > searchResults.length}}"
+          class="search-more"
+          bindtap="loadMoreResults"
+        >
+          加载更多
+        </view>
+      </scroll-view>
+    </view>
+  </view>
 
-	<text class="back" bindtap="handleBack">返回</text>
-	<!-- <image
-		class="bg"
-    mode="aspectFill"
-		src="https://636c-cloud1-2glsmv54208d242b-1311412316.tcb.qcloud.la/image/family-tree-shen/read_bg.jpg?sign=b7f1a072fecb9edd7fc707b709fa2b57&t=1651913488"
-	></image> -->
-  <ec-canvas wx:if="{{showChartTree}}" id="chart-tree" canvas-id="chart-tree" ec="{{ ec }}"></ec-canvas>
+  <view class="toolbar">
+    <button class="tool-button zoom-button" data-factor="0.8" bindtap="changeZoom">−</button>
+    <text class="scale-label">{{scaleLabel}}%</text>
+    <button class="tool-button zoom-button" data-factor="1.25" bindtap="changeZoom">+</button>
+    <button class="tool-button" bindtap="resetView">归位</button>
+    <button class="tool-button" bindtap="showFullTree">全谱</button>
+  </view>
+  <view class="gesture-tip">单指拖动 · 双指缩放 · 点姓名看资料</view>
 </view>

@@ -1,1 +1,159 @@
-.tree{position:relative;width:100%;height:100%}.tree .dlg-title{text-align:center;font-weight:bold;font-size:42rpx;color:#333}.tree .dlg-content{text-align:center;padding:20rpx;line-height:1.8;font-size:36rpx;color:#666}.tree .loading-wrap{position:absolute;display:flex;align-items:center;justify-content:center;top:0;left:0;width:100%;height:100%;background-color:#ffffff99}.tree .loading-wrap .loading-label{color:#1989fa;margin-top:20rpx}.tree .back{position:absolute;top:80rpx;left:30rpx;font-size:38rpx;font-weight:bold;padding:20rpx;color:#333;z-index:99}.tree .bg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1}.tree ec-canvas{width:100%;height:100%}
+.tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #f5f8fc;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 20rpx 24rpx 12rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid #e1e8f0;
+  border-radius: 16rpx;
+  background: #fff;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  font-size: 28rpx;
+}
+
+.search-clear {
+  padding: 18rpx 0 18rpx 24rpx;
+  color: #3496eb;
+  font-size: 26rpx;
+}
+
+.summary {
+  flex-shrink: 0;
+  padding: 0 32rpx 12rpx;
+  font-size: 24rpx;
+  color: #708398;
+}
+
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.family-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-message {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f8fc;
+  color: #708398;
+  font-size: 28rpx;
+}
+
+.search-panel {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 24rpx;
+  left: 24rpx;
+  overflow: hidden;
+  border: 1rpx solid #e1e8f0;
+  border-radius: 16rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 28rpx rgba(28, 60, 94, 0.08);
+}
+
+.search-summary {
+  padding: 20rpx 24rpx;
+  color: #708398;
+  font-size: 24rpx;
+}
+
+.search-list {
+  max-height: 50vh;
+}
+
+.search-result {
+  display: flex;
+  flex-direction: column;
+  padding: 20rpx 24rpx;
+  border-top: 1rpx solid #eef2f6;
+}
+
+.result-name {
+  color: #264767;
+  font-size: 30rpx;
+}
+
+.result-info {
+  margin-top: 6rpx;
+  color: #708398;
+  font-size: 24rpx;
+}
+
+.search-more {
+  padding: 24rpx;
+  text-align: center;
+  color: #3496eb;
+  font-size: 26rpx;
+}
+
+.toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 12rpx 4rpx;
+}
+
+.tool-button {
+  margin: 0 6rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #fff;
+  color: #264767;
+  font-size: 26rpx;
+  line-height: 72rpx;
+}
+
+.tool-button::after {
+  border-color: #dce5ef;
+  border-radius: 12rpx;
+}
+
+.zoom-button {
+  width: 72rpx;
+  padding: 0;
+  font-size: 38rpx;
+}
+
+.scale-label {
+  width: 86rpx;
+  text-align: center;
+  color: #708398;
+  font-size: 24rpx;
+}
+
+.gesture-tip {
+  flex-shrink: 0;
+  padding: 14rpx 12rpx 20rpx;
+  text-align: center;
+  color: #708398;
+  font-size: 21rpx;
+}

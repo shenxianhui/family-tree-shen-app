@@ -1,204 +1,286 @@
-/*
- * @Author: shenxh
- * @Date: 2021-08-31 09:46:10
- * @LastEditors: shenxh
- * @LastEditTime: 2022-05-07 20:20:51
- * @Description: 树形图
- */
-import * as echarts from '../../../ec-canvas/echarts';
 import ancestors from '../../../assets/data/ancestors-tree';
-import Dialog from '../../../miniprogram_npm/@vant/weapp/dialog/dialog';
-import { formatTreeData } from '../../../utils/util';
+import {
+  createFamilyTree,
+  getPersonDetails,
+  layoutFamilyTree,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+} from '../../../utils/family-tree';
+import FamilyTreeCanvas from '../../../utils/family-tree-canvas';
 
-let myChart = null;
-let option = {
-  // backgroundColor: new echarts.graphic.RadialGradient(0.4, 0.4, 0.8, [
-  //   {
-  //     offset: 0,
-  //     color: '#f7f8fa',
-  //   },
-  //   {
-  //     offset: 1,
-  //     color: '#cdd0d5',
-  //   },
-  // ]),
-  toolbox: {},
-  series: [
-    {
-      name: '族谱图',
-      type: 'tree',
-      // zoom: 1,
-      left: '20%',
-      // right: '-300%',
-      // top: '-870%',
-      // bottom: '-1050%',
-      orient: 'horizontal', // vertical horizontal
-      symbol: 'none',
-      symbolSize: false,
-      roam: true, // 是否开启鼠标缩放和平移漫游 可以设置成 'scale' 或者 'move'。设置成 true 为都开启
-      expandAndCollapse: false,
-      initialTreeDepth: -1, // 展开层级
-      edgeShape: 'polyline', // curve polyline
-      label: {
-        show: true,
-        position: 'inside',
-        // fontWeight: 'bold',
-        // fontFamily: 'STLiti', // 华文隶书: STLiti; 楷体: KaiTi
-        textStyle: {
-          color: '#fff',
-          fontSize: 24,
-        },
-        width: 110,
-        height: 30,
-        borderRadius: 4,
-        backgroundColor: '#3496eb',
-      },
-      labelLayout: {
-        // hideOverlap: true, // 隐藏重叠的标签
-      },
-      lineStyle: {
-        color: '#3496eb',
-        curveness: 0.5,
-        width: 1,
-        type: 'solid',
-      },
-      data: formatTreeData([ancestors], 1, null, initTreeData),
-    },
-  ],
-  animation: false,
-};
-
-// 数据格式化
-function initTreeData(data) {
-  let color = '#3496eb';
-
-  if (data.sex == 1) {
-    color = '#5fbcff';
-    if (data.star) {
-      color = '#527efb';
-    }
-  } else {
-    color = '#fb7f50';
-    if (data.star) {
-      color = '#f35835';
-    }
-  }
-
-  return {
-    label: {
-      backgroundColor: color,
-    },
-  };
-}
+const SEARCH_PAGE_SIZE = 20;
 
 Page({
   data: {
-    loading: false,
-    showChartTree: false,
-    ec: {
-      // 将 lazyLoad 设为 true 后，需要手动初始化图表
-      lazyLoad: true,
-    },
+    loading: true,
+    errorText: '',
+    totalCount: 0,
+    scaleLabel: 100,
+    searchVal: '',
+    searching: false,
+    searchResults: [],
+    searchCount: 0,
   },
 
-  /* 生命周期 */
-  // 页面创建时执行
-  // onLoad(options) {},
+  onLoad() {
+    this._nodes = createFamilyTree(ancestors);
+    this._matches = [];
+    this.setData({ totalCount: this._nodes.length });
+  },
 
-  // 页面首次渲染完毕时执行
   onReady() {
-    const _this = this;
+    this.initCanvas();
+  },
 
-    wx.getStorage({
-      key: 'treeDlg',
-      success() {
-        _this.initChart();
-      },
-      fail() {
-        Dialog.alert().then(() => {
-          wx.setStorage({
-            key: 'treeDlg',
-            data: '1',
-          });
+  onShow() {
+    this._hidden = false;
+    if (this._renderer) this._renderer.resume();
+  },
 
-          _this.initChart();
-        });
-      },
+  onHide() {
+    this._hidden = true;
+    this._gesture = null;
+    if (this._renderer) this._renderer.pause();
+  },
+
+  onResize() {
+    if (!this._renderer) return;
+    this.measureCanvas(result => {
+      this._canvasRect = result;
+      this._gesture = null;
+      this._renderer.resize(result.width, result.height);
+      this.updateScaleLabel();
     });
   },
 
-  // 页面销毁时执行
   onUnload() {
-    this.dispose();
+    this._disposed = true;
+    clearTimeout(this._searchTimer);
+    if (this._renderer) this._renderer.destroy();
+    this._renderer = null;
+    this._nodes = null;
+    this._matches = null;
+    this._gesture = null;
+    this._canvasRect = null;
   },
 
-  // 页面被用户分享时执行
   onShareAppMessage() {
-    return {
-      title: '申氏族谱',
-      path: '/pages/index/index',
-    };
+    return { title: '申氏族谱', path: '/pages/index/index' };
   },
 
-  // 分享朋友圈
   onShareTimeline() {
+    return { title: '申氏族谱', query: '/pages/index/index' };
+  },
+
+  measureCanvas(callback) {
+    wx.createSelectorQuery()
+      .in(this)
+      .select('#family-tree')
+      .fields({ node: true, size: true, rect: true })
+      .exec(results => {
+        if (this._disposed) return;
+        const result = results && results[0];
+        if (!result || !result.node || !result.width || !result.height) {
+          this.setData({ loading: false, errorText: '画布加载失败，请重试或升级微信。' });
+          return;
+        }
+        callback(result);
+      });
+  },
+
+  initCanvas() {
+    if (this._renderer || this._disposed) return;
+    this.setData({ loading: true, errorText: '' });
+    this.measureCanvas(result => {
+      this._canvasRect = result;
+      this._renderer = new FamilyTreeCanvas(
+        result.node,
+        this._nodes,
+        result.width,
+        result.height,
+        wx.getSystemInfoSync().pixelRatio,
+      );
+      this._renderer.setLayout(layoutFamilyTree(this._nodes));
+      this.resetView();
+      if (this._hidden) this._renderer.pause();
+      this.setData({ loading: false });
+    });
+  },
+
+  resetView() {
+    if (!this._renderer) return;
+    const renderer = this._renderer;
+    const root = renderer.layout.byId[0];
+    renderer.fitted = false;
+    renderer.scale = Math.min(1, (renderer.width - 48) / NODE_WIDTH);
+    renderer.x = (renderer.width - NODE_WIDTH * renderer.scale) / 2 - root.x * renderer.scale;
+    renderer.y = 24 + (NODE_HEIGHT / 2 - root.y) * renderer.scale;
+    this._renderer.requestDraw();
+    this.updateScaleLabel();
+  },
+
+  showFullTree() {
+    if (!this._renderer) return;
+    this._renderer.fitToView();
+    this.updateScaleLabel();
+  },
+
+  changeZoom(event) {
+    const renderer = this._renderer;
+    if (!renderer) return;
+    renderer.zoom(renderer.scale * Number(event.currentTarget.dataset.factor), {
+      x: renderer.width / 2,
+      y: renderer.height / 2,
+    });
+    this.updateScaleLabel();
+  },
+
+  updateScaleLabel() {
+    const percentage = this._renderer.scale * 100;
+    const scaleLabel = Number(percentage < 1 ? percentage.toPrecision(2) : percentage.toFixed(1));
+    if (scaleLabel !== this.data.scaleLabel) this.setData({ scaleLabel });
+  },
+
+  changeSearch(event) {
+    const searchVal = event.detail.value;
+    clearTimeout(this._searchTimer);
+    this._matches = [];
+    this.setData({ searchVal, searching: !!searchVal.trim(), searchResults: [], searchCount: 0 });
+    if (searchVal.trim()) this._searchTimer = setTimeout(() => this.searchPeople(), 180);
+  },
+
+  searchPeople() {
+    clearTimeout(this._searchTimer);
+    const keyword = this.data.searchVal.trim();
+    if (!keyword || this._disposed) return;
+    this._matches = this._nodes.filter(node => node.name.includes(keyword));
+    this.setData({
+      searching: false,
+      searchCount: this._matches.length,
+      searchResults: this.getSearchResults(SEARCH_PAGE_SIZE),
+    });
+  },
+
+  getSearchResults(limit) {
+    return this._matches.slice(0, limit).map(node => ({
+      id: node.id,
+      name: node.name,
+      level: node.level,
+      parent: node.parentId === null ? '始祖' : this._nodes[node.parentId].name,
+    }));
+  },
+
+  loadMoreResults() {
+    if (this.data.searchResults.length >= this._matches.length) return;
+    this.setData({
+      searchResults: this.getSearchResults(this.data.searchResults.length + SEARCH_PAGE_SIZE),
+    });
+  },
+
+  clearSearch() {
+    clearTimeout(this._searchTimer);
+    this._matches = [];
+    this.setData({ searchVal: '', searching: false, searchResults: [], searchCount: 0 });
+  },
+
+  locatePerson(event) {
+    if (!this._renderer) return;
+    const id = Number(event.currentTarget.dataset.id);
+    this._renderer.selectedId = id;
+    this._renderer.focus(id, true);
+    this.updateScaleLabel();
+    this.clearSearch();
+    wx.hideKeyboard();
+  },
+
+  touchPoint(touch) {
     return {
-      title: '申氏族谱',
-      query: '/pages/index/index',
+      x: typeof touch.x === 'number' ? touch.x : touch.clientX - this._canvasRect.left,
+      y: typeof touch.y === 'number' ? touch.y : touch.clientY - this._canvasRect.top,
     };
   },
 
-  // 返回按钮
-  handleBack() {
-    wx.navigateBack();
+  startGesture(touches, moved = false) {
+    const points = touches.map(touch => this.touchPoint(touch));
+    this._gesture = {
+      points,
+      moved: moved || points.length > 1,
+      pinched: points.length > 1,
+      startedAt: Date.now(),
+    };
   },
 
-  // 图表初始化
-  initChart() {
-    this.setData({
-      showChartTree: true,
-      loading: true,
-    });
-
-    this.dispose();
-    // 获取组件
-    const ecComponent = this.selectComponent('#chart-tree');
-
-    ecComponent.init((canvas, width, height, devicePixelRatio) => {
-      // 获取组件的 canvas、width、height 后的回调函数
-      // 在这里初始化图表
-      myChart = echarts.init(canvas, null, {
-        width,
-        height,
-        devicePixelRatio, // new
-      });
-
-      myChart.on('click', evt => {
-        wx.navigateTo({
-          url: '/pages/index/user-details/user-details',
-          success: res => {
-            res.eventChannel.emit('data', evt.data);
-          },
-        });
-      });
-      myChart.on('finished', () => {
-        this.setData({
-          loading: false,
-        });
-      });
-
-      myChart.setOption(option);
-
-      // 注意这里一定要返回 myChart 实例，否则会影响事件处理等
-      return myChart;
-    });
+  onTouchStart(event) {
+    if (!this._renderer) return;
+    this.startGesture(event.touches, !!this._gesture);
   },
 
-  // 销毁实例
-  dispose() {
-    if (myChart) {
-      myChart.dispose();
-      myChart = null;
+  onTouchMove(event) {
+    const renderer = this._renderer;
+    const gesture = this._gesture;
+    if (!renderer || !gesture || !event.touches.length) return;
+    const points = event.touches.map(touch => this.touchPoint(touch));
+    if (points.length !== gesture.points.length) {
+      this.startGesture(event.touches, true);
+      return;
     }
+    const first = points[0];
+    const previous = gesture.points[0];
+    if (points.length > 1) {
+      const center = { x: (first.x + points[1].x) / 2, y: (first.y + points[1].y) / 2 };
+      const oldCenter = {
+        x: (previous.x + gesture.points[1].x) / 2,
+        y: (previous.y + gesture.points[1].y) / 2,
+      };
+      const distance = Math.hypot(first.x - points[1].x, first.y - points[1].y);
+      const oldDistance = Math.hypot(
+        previous.x - gesture.points[1].x,
+        previous.y - gesture.points[1].y,
+      );
+      renderer.fitted = false;
+      renderer.x += center.x - oldCenter.x;
+      renderer.y += center.y - oldCenter.y;
+      if (oldDistance > 0) renderer.zoom((renderer.scale * distance) / oldDistance, center);
+      gesture.moved = true;
+      gesture.pinched = true;
+    } else {
+      const dx = first.x - previous.x;
+      const dy = first.y - previous.y;
+      if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+      renderer.x += dx;
+      renderer.y += dy;
+      renderer.fitted = false;
+      gesture.moved = true;
+    }
+    gesture.points = points;
+    renderer.requestDraw();
+  },
+
+  onTouchEnd(event) {
+    const gesture = this._gesture;
+    if (!gesture || !this._renderer) return;
+    if (event.touches.length) {
+      this.startGesture(event.touches, true);
+      return;
+    }
+    this._gesture = null;
+    this.updateScaleLabel();
+    if (gesture.moved || gesture.pinched || Date.now() - gesture.startedAt > 600) return;
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!touch) return;
+    const hit = this._renderer.hitTest(this.touchPoint(touch));
+    if (!hit) return;
+    this._renderer.selectedId = hit.id;
+    this._renderer.requestDraw();
+    const details = getPersonDetails(this._nodes, hit.id);
+    wx.navigateTo({
+      url: '/pages/index/user-details/user-details',
+      success: result => result.eventChannel.emit('data', details),
+    });
+  },
+
+  onTouchCancel() {
+    this._gesture = null;
+    if (this._renderer) this.updateScaleLabel();
   },
 });
