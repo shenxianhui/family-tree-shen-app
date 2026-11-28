@@ -1,4 +1,4 @@
-import courseData from '../../../../assets/data/course';
+import { getCourseData, privatePage } from '../../../../utils/privacy';
 
 const sources = [
   {
@@ -15,27 +15,31 @@ const sources = [
   },
 ];
 
-const poems = sources
-  .map(source => {
-    const article = courseData.find(item => item.title === source.title);
-    if (!article) return null;
-    return {
-      ...source,
-      article,
-      verses: (article.list || []).filter(
-        item => item.content && item.content.length < 100 && item.content.includes('\n'),
-      ),
-    };
-  })
-  .filter(Boolean);
-
-Page({
+privatePage({
   data: {
-    poems: poems.map(({ article, ...poem }) => poem),
+    poems: [],
+  },
+
+  onLoad() {
+    const courseData = getCourseData();
+    this.poems = sources
+      .map(source => {
+        const article = courseData.find(item => item.title === source.title);
+        if (!article) return null;
+        return {
+          ...source,
+          article,
+          verses: (article.list || []).filter(
+            item => item.content && item.content.length < 100 && item.content.includes('\n'),
+          ),
+        };
+      })
+      .filter(Boolean);
+    this.setData({ poems: this.poems.map(({ article, ...poem }) => poem) });
   },
 
   readOriginal(event) {
-    const poem = poems[Number(event.currentTarget.dataset.index)];
+    const poem = this.poems[Number(event.currentTarget.dataset.index)];
     if (!poem) return;
     wx.navigateTo({
       url: '/pages/index/menu-right/content-det/content-det',

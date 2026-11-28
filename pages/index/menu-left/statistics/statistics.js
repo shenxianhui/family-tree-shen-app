@@ -1,15 +1,8 @@
 import * as echarts from '../../../../ec-canvas/echarts';
-import ancestors from '../../../../assets/data/ancestors-tree';
+import { getAncestorData, privatePage } from '../../../../utils/privacy';
 import { formatTreeData } from '../../../../utils/util';
 
-const chartData = {
-  total: 0,
-  male: 0,
-  female: 0,
-  generations: [],
-};
-
-function collectGenerations(list) {
+function collectGenerations(list, chartData) {
   list.forEach(item => {
     const index = item.level - 1;
     if (!chartData.generations[index]) {
@@ -19,13 +12,11 @@ function collectGenerations(list) {
     chartData.total++;
     chartData[key]++;
     chartData.generations[index][key]++;
-    collectGenerations(item.children || []);
+    collectGenerations(item.children || [], chartData);
   });
 }
 
-collectGenerations(formatTreeData([ancestors]));
-
-function initChart(canvas, width, height, dpr) {
+function initChart(canvas, width, height, dpr, chartData) {
   const chart = echarts.init(canvas, null, {
     width,
     height,
@@ -115,13 +106,40 @@ function initChart(canvas, width, height, dpr) {
   return chart;
 }
 
-Page({
+privatePage({
   data: {
-    totalCount: chartData.total,
-    maleCount: chartData.male,
-    femaleCount: chartData.female,
-    generationCount: chartData.generations.length,
-    ec: { onInit: initChart },
+    totalCount: 0,
+    maleCount: 0,
+    femaleCount: 0,
+    generationCount: 0,
+    ec: { lazyLoad: true },
+  },
+
+  onLoad() {
+    this.chartData = { total: 0, male: 0, female: 0, generations: [] };
+    collectGenerations(formatTreeData([getAncestorData()]), this.chartData);
+    this.setData({
+      totalCount: this.chartData.total,
+      maleCount: this.chartData.male,
+      femaleCount: this.chartData.female,
+      generationCount: this.chartData.generations.length,
+    });
+  },
+
+  onReady() {
+    const component = this.selectComponent('#chart-bar');
+    if (component) {
+      component.init((canvas, width, height, dpr) => {
+        this.chart = initChart(canvas, width, height, dpr, this.chartData);
+        return this.chart;
+      });
+    }
+  },
+
+  onUnload() {
+    if (this.chart) this.chart.dispose();
+    this.chart = null;
+    this.chartData = null;
   },
 
   onShareAppMessage() {

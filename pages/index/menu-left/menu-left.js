@@ -1,4 +1,6 @@
-Page({
+import { privatePage } from '../../../utils/privacy';
+
+privatePage({
   data: {
     sections: [
       {

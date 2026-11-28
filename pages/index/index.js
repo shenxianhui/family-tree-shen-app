@@ -1,5 +1,8 @@
+import { isUnlocked, lockAccess, openPrivatePage, restoreAccess } from '../../utils/privacy';
+
 Page({
   data: {
+    unlocked: false,
     navigationStyle: 'padding-top: 24px; height: 68px;',
     motionPaused: false,
     birds: [
@@ -43,6 +46,8 @@ Page({
   },
 
   onShow() {
+    restoreAccess();
+    this.setData({ unlocked: isUnlocked() });
     if (this.data.motionPaused) this.setData({ motionPaused: false });
   },
 
@@ -86,6 +91,17 @@ Page({
       3: '/pages/index/menu-right/menu-right',
     };
     const url = routes[menuIdx];
-    if (url) wx.navigateTo({ url });
+    if (url) openPrivatePage(url);
+  },
+
+  lockFamilyData() {
+    const cleared = lockAccess();
+    wx.reLaunch({
+      url: '/pages/index/index',
+      success: () => {
+        if (!cleared)
+          wx.showToast({ title: '已锁定，缓存清理失败，请清理小程序缓存', icon: 'none' });
+      },
+    });
   },
 });

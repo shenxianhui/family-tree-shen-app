@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/unlock/unlock",
     "pages/_demo-page/index",
 
     "pages/index/user-details/user-details",
@@ -39,6 +40,7 @@
     "navigationStyle": "custom"
   },
   "sitemapLocation": "sitemap.json",
+  "workers": "workers",
   "usingComponents": {
     "van-loading": "@vant/weapp/loading/index",
     "van-dialog": "@vant/weapp/dialog/index",

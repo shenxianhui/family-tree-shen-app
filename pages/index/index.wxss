@@ -440,6 +440,24 @@
   color: #96684f;
 }
 
+.access-status {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8rpx;
+  color: #9b967f;
+  font-size: 20rpx;
+  line-height: 1.6;
+}
+
+.access-lock {
+  margin-left: 22rpx;
+  padding: 16rpx 0;
+  color: #9c7b62;
+}
+
 .motion-paused .scene-cloud,
 .motion-paused .bird-flight,
 .motion-paused .bird-wing {

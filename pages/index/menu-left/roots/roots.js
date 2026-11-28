@@ -1,6 +1,7 @@
 import { getAncestorPath, openPersonDetails } from '../../../../utils/kinship';
+import { privatePage } from '../../../../utils/privacy';
 
-Page({
+privatePage({
   data: {
     selectedId: -1,
     lineage: [],

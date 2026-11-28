@@ -80,6 +80,12 @@
             <text class="entry-title">文史</text>
           </view>
         </view>
+        <view wx:if="{{unlocked}}" class="access-status">
+          <text class="access-label">本机已解锁</text>
+          <text class="access-lock" aria-role="button" bindtap="lockFamilyData"
+            >锁定并清除缓存</text
+          >
+        </view>
       </view>
     </view>
   </scroll-view>

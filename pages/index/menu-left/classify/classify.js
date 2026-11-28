@@ -1,7 +1,7 @@
-import ancestors from '../../../../assets/data/ancestors-tree';
+import { getAncestorData, privatePage } from '../../../../utils/privacy';
 import { formatTreeData } from '../../../../utils/util';
 
-Page({
+privatePage({
   data: {
     searchVal: '',
     currentSideItem: 0,
@@ -20,7 +20,7 @@ Page({
     this.filteredPeople = [];
     this.pageSize = 40;
     this.listScrollTop = 0;
-    this.setTreeData(formatTreeData([ancestors]));
+    this.setTreeData(formatTreeData([getAncestorData()]));
     this.generationLevels = Object.keys(this.peopleByGeneration)
       .map(Number)
       .sort((left, right) => left - right);

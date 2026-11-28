@@ -1,4 +1,6 @@
-Page({
+import { prepareArticleImages, privatePage } from '../../../../utils/privacy';
+
+privatePage({
   data: {
     data: null,
   },
@@ -9,13 +11,17 @@ Page({
   // 页面创建时执行
   onLoad(options) {
     const eventChannel = this.getOpenerEventChannel();
+    if (!eventChannel || typeof eventChannel.on !== 'function') {
+      wx.redirectTo({ url: '/pages/index/menu-right/menu-right' });
+      return;
+    }
 
     eventChannel.on('data', data => {
       wx.setNavigationBarTitle({
         title: data.displayTitle || data.title || '文史拾遗',
       });
       this.setData({
-        data,
+        data: prepareArticleImages(data),
       });
     });
   },

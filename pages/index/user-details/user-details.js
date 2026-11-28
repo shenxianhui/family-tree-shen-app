@@ -6,13 +6,19 @@
  * @Description: 用户详情
  */
 
-Page({
+import { privatePage } from '../../../utils/privacy';
+
+privatePage({
   data: {
     userinfo: {},
   },
   // 页面创建时执行
   onLoad(options) {
     const eventChannel = this.getOpenerEventChannel();
+    if (!eventChannel || typeof eventChannel.on !== 'function') {
+      wx.redirectTo({ url: '/pages/index/menu-left/classify/classify' });
+      return;
+    }
 
     eventChannel.on('data', data => {
       wx.setNavigationBarTitle({

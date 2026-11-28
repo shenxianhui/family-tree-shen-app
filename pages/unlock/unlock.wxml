@@ -1,0 +1,55 @@
+<view class="folio-page unlock-page">
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-heading">
+      <text class="folio-kicker">申氏家乘 · 亲族共阅</text>
+      <text class="folio-title">身份验证</text>
+      <text class="folio-subtitle">以姓名相认，循来处归家</text>
+    </view>
+    <view class="folio-content">
+      <text class="unlock-introduction"
+        >填写族谱中记载的完整姓名与公历出生年份，即可查阅族谱、族人和文史。</text
+      >
+      <view class="identity-field">
+        <text class="identity-label">姓名</text>
+        <input
+          class="identity-input"
+          placeholder="请输入完整姓名，含姓氏"
+          placeholder-class="identity-placeholder"
+          value="{{name}}"
+          maxlength="30"
+          disabled="{{busy}}"
+          bindinput="changeName"
+        />
+      </view>
+      <view class="identity-field">
+        <text class="identity-label">出生年份</text>
+        <input
+          class="identity-input"
+          type="number"
+          placeholder="四位年份，如 1988"
+          placeholder-class="identity-placeholder"
+          value="{{year}}"
+          maxlength="4"
+          confirm-type="done"
+          disabled="{{busy}}"
+          bindinput="changeYear"
+          bindconfirm="submitIdentity"
+        />
+      </view>
+      <text wx:if="{{errorText}}" class="identity-error">{{errorText}}</text>
+      <button
+        class="unlock-button"
+        hover-class="unlock-button-active"
+        loading="{{busy}}"
+        disabled="{{busy}}"
+        bindtap="submitIdentity"
+      >
+        {{busy ? '正在核对，请稍候' : '验证并解锁'}}
+      </button>
+      <text class="unlock-note"
+        >验证后会在本机记住解锁状态，下次无需重复填写。可在首页随时锁定并清除缓存。</text
+      >
+      <text class="unlock-note">如族谱未记载您的出生年份，请联系家谱维护者补充。</text>
+    </view>
+  </scroll-view>
+</view>

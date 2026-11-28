@@ -1,11 +1,23 @@
-import ancestors from '../assets/data/ancestors-tree';
+import { getAncestorData, getSessionRevision, isUnlocked, onAccessLocked } from './privacy';
 import { createFamilyTree, getPersonDetails } from './family-tree';
 
 let members;
 let branchStats;
+let memberRevision = -1;
+
+onAccessLocked(() => {
+  members = null;
+  branchStats = null;
+  memberRevision = -1;
+});
 
 export function getFamilyMembers() {
-  if (!members) members = createFamilyTree(ancestors);
+  if (!isUnlocked()) return [];
+  if (!members || memberRevision !== getSessionRevision()) {
+    members = createFamilyTree(getAncestorData());
+    branchStats = null;
+    memberRevision = getSessionRevision();
+  }
   return members;
 }
 

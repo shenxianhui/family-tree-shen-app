@@ -6,7 +6,9 @@ import {
   openPersonDetails,
 } from '../../../../utils/kinship';
 
-Page({
+import { privatePage } from '../../../../utils/privacy';
+
+privatePage({
   data: {
     activeId: 0,
     activePerson: {},

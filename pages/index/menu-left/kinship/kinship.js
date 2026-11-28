@@ -1,6 +1,7 @@
 import { findCommonAncestor, getMemberSummary, openPersonDetails } from '../../../../utils/kinship';
+import { privatePage } from '../../../../utils/privacy';
 
-Page({
+privatePage({
   data: {
     firstId: -1,
     secondId: -1,

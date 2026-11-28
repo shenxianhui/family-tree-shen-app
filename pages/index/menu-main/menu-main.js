@@ -1,4 +1,4 @@
-import ancestors from '../../../assets/data/ancestors-tree';
+import { getAncestorData, privatePage } from '../../../utils/privacy';
 import {
   createFamilyTree,
   getPersonDetails,
@@ -10,7 +10,7 @@ import FamilyTreeCanvas from '../../../utils/family-tree-canvas';
 
 const SEARCH_PAGE_SIZE = 20;
 
-Page({
+privatePage({
   data: {
     loading: true,
     errorText: '',
@@ -30,7 +30,7 @@ Page({
 
   onLoad() {
     this.updateNavigationLayout();
-    this._nodes = createFamilyTree(ancestors);
+    this._nodes = createFamilyTree(getAncestorData());
     this._matches = [];
     this.setData({
       totalCount: this._nodes.length,

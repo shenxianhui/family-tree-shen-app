@@ -1,4 +1,4 @@
-import courseData from '../../../assets/data/course';
+import { getCourseData, privatePage } from '../../../utils/privacy';
 
 const chapterLabels = {
   申姓始祖: { title: '始祖源流', summary: '追溯申姓始祖与家族根脉' },
@@ -27,17 +27,23 @@ const chapterLabels = {
   申小屯村概况: { title: '故里概况', summary: '申小屯村的乡土记载' },
 };
 
-Page({
+privatePage({
   data: {
-    courseData: courseData.map((article, index) => {
-      const label = chapterLabels[article.title];
-      return {
-        ...article,
-        displayTitle: label ? label.title : article.title,
-        summary: label ? label.summary : '家族人物与文献记载',
-        number: ('0' + (index + 1)).slice(-2),
-      };
-    }),
+    courseData: [],
+  },
+
+  onLoad() {
+    this.setData({
+      courseData: getCourseData().map((article, index) => {
+        const label = chapterLabels[article.title];
+        return {
+          ...article,
+          displayTitle: label ? label.title : article.title,
+          summary: label ? label.summary : '家族人物与文献记载',
+          number: ('0' + (index + 1)).slice(-2),
+        };
+      }),
+    });
   },
 
   onShareAppMessage() {
