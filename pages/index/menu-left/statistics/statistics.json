@@ -1,7 +1,5 @@
 {
-  "usingComponents": {
-    "ec-canvas": "../../../../ec-canvas/ec-canvas"
-  },
+  "usingComponents": {},
   "disableScroll": true,
   "navigationStyle": "default",
   "navigationBarTitleText": "世代概览",

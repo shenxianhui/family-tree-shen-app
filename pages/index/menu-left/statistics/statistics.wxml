@@ -24,10 +24,42 @@
         <text class="folio-section-title">各世人数</text>
         <text class="folio-note">共 {{generationCount}} 世</text>
       </view>
-      <view class="chart-wrap">
-        <ec-canvas id="chart-bar" canvas-id="chart-bar" ec="{{ec}}"></ec-canvas>
+      <view class="chart-legend">
+        <view class="legend-item"><view class="legend-dot male-dot"></view><text>男</text></view>
+        <view class="legend-item"><view class="legend-dot female-dot"></view><text>女</text></view>
       </view>
-      <text class="chart-help">拖动下方标尺，可查阅全部世代</text>
+      <view class="generation-chart">
+        <view
+          wx:for="{{generations}}"
+          wx:key="level"
+          class="generation-row"
+          aria-label="第{{item.level}}世，共{{item.total}}人，男{{item.male}}人，女{{item.female}}人"
+        >
+          <view class="generation-heading">
+            <text class="generation-name">第{{item.level}}世</text>
+            <view class="generation-total"
+              ><text class="generation-count">{{item.total}}</text
+              ><text class="count-unit">人</text></view
+            >
+          </view>
+          <view class="generation-track" aria-hidden="true">
+            <view
+              wx:if="{{item.male}}"
+              class="population-bar male-bar"
+              style="width: {{item.maleWidth}}%;"
+            ></view>
+            <view
+              wx:if="{{item.female}}"
+              class="population-bar female-bar"
+              style="width: {{item.femaleWidth}}%;"
+            ></view>
+          </view>
+          <view class="generation-breakdown">
+            <text>男 {{item.male}}</text>
+            <text class="female-count">女 {{item.female}}</text>
+          </view>
+        </view>
+      </view>
       <text class="folio-footer">依族谱现有记载汇总</text>
     </view>
   </scroll-view>
