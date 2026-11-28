@@ -46,9 +46,7 @@
       >
         {{busy ? '正在核对，请稍候' : '验证并解锁'}}
       </button>
-      <text class="unlock-note"
-        >验证后会在本机记住解锁状态，下次无需重复填写。可在首页随时锁定并清除缓存。</text
-      >
+      <text class="unlock-note">验证后会在本机记住解锁状态，下次无需重复填写。</text>
       <text class="unlock-note">如族谱未记载您的出生年份，请联系家谱维护者补充。</text>
     </view>
   </scroll-view>

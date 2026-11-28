@@ -1,4 +1,4 @@
-import { isUnlocked, lockAccess, openPrivatePage, restoreAccess } from '../../utils/privacy';
+import { isUnlocked, openPrivatePage, restoreAccess } from '../../utils/privacy';
 
 Page({
   data: {
@@ -92,16 +92,5 @@ Page({
     };
     const url = routes[menuIdx];
     if (url) openPrivatePage(url);
-  },
-
-  lockFamilyData() {
-    const cleared = lockAccess();
-    wx.reLaunch({
-      url: '/pages/index/index',
-      success: () => {
-        if (!cleared)
-          wx.showToast({ title: '已锁定，缓存清理失败，请清理小程序缓存', icon: 'none' });
-      },
-    });
   },
 });
