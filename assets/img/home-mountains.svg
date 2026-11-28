@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="620" viewBox="0 0 750 620" fill="none">
+  <defs>
+    <linearGradient
+      id="far-mountain"
+      x1="390"
+      y1="190"
+      x2="390"
+      y2="480"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#6d897b" stop-opacity=".34" />
+      <stop offset=".65" stop-color="#a0b29d" stop-opacity=".17" />
+      <stop offset="1" stop-color="#d4d7c7" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+      id="middle-mountain"
+      x1="520"
+      y1="300"
+      x2="520"
+      y2="550"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#637e6b" stop-opacity=".49" />
+      <stop offset=".7" stop-color="#8bA48a" stop-opacity=".25" />
+      <stop offset="1" stop-color="#cad0b9" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+      id="near-mountain"
+      x1="170"
+      y1="390"
+      x2="170"
+      y2="620"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#56735e" stop-opacity=".58" />
+      <stop offset=".55" stop-color="#8fa387" stop-opacity=".28" />
+      <stop offset="1" stop-color="#c2cbb2" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="mist" x1="375" y1="370" x2="375" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f4eb" stop-opacity="0" />
+      <stop offset=".5" stop-color="#f7f4eb" stop-opacity=".66" />
+      <stop offset="1" stop-color="#f7f4eb" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient
+      id="warmth"
+      cx="0"
+      cy="0"
+      r="1"
+      gradientTransform="translate(574 211) scale(101 93)"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#dcc495" stop-opacity=".32" />
+      <stop offset=".55" stop-color="#e9d9b4" stop-opacity=".18" />
+      <stop offset="1" stop-color="#f1e7d1" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="edge-fade" x1="0" y1="0" x2="750" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset=".11" stop-color="white" />
+      <stop offset=".9" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </linearGradient>
+    <mask id="landscape-edges" maskUnits="userSpaceOnUse" x="0" y="0" width="750" height="620">
+      <rect width="750" height="620" fill="url(#edge-fade)" />
+    </mask>
+  </defs>
+  <g mask="url(#landscape-edges)">
+    <ellipse cx="574" cy="211" rx="101" ry="93" fill="url(#warmth)" />
+    <path
+      d="M-20 398C34 383 52 350 85 341C109 333 122 343 141 320C164 294 179 256 199 252C215 249 224 265 235 249C251 227 262 191 280 190C297 189 301 222 319 237C338 252 351 244 366 266C390 302 402 329 433 346C468 365 487 389 530 402L775 470V559H-20Z"
+      fill="url(#far-mountain)"
+    />
+    <path
+      d="M201 446C253 414 284 426 317 395C342 371 357 340 380 335C398 330 412 349 427 334C447 313 466 275 484 274C504 273 514 308 534 319C552 328 564 313 583 332C609 357 619 379 650 388C687 398 714 380 773 408V562H201Z"
+      fill="url(#middle-mountain)"
+    />
+    <path
+      d="M0 397C96 376 175 419 267 407C347 397 420 377 510 391C598 405 676 388 750 402V464H0Z"
+      fill="url(#mist)"
+    />
+    <path
+      d="M-20 484C20 461 44 478 70 454C95 431 105 402 128 394C145 387 154 407 173 412C198 419 210 443 239 453C272 465 304 457 332 478C358 497 385 514 421 517L457 620H-20Z"
+      fill="url(#near-mountain)"
+    />
+    <path
+      d="M452 575C486 554 500 545 525 525C556 500 571 469 600 467C622 465 633 482 655 476C685 469 703 438 727 445C751 452 765 478 780 491V620H452Z"
+      fill="url(#near-mountain)"
+    />
+    <g stroke="#587662" stroke-opacity=".29" stroke-width="1.1" stroke-linecap="round">
+      <path
+        d="M177 284C192 276 194 265 201 263M250 237C261 226 268 207 279 203M279 207C274 232 288 245 304 257M318 273C332 284 337 297 342 307"
+      />
+      <path
+        d="M360 368C374 361 381 347 385 347M450 319C469 311 472 296 485 286M485 287C486 310 498 323 512 332"
+      />
+      <path
+        d="M87 451C105 440 107 419 127 407M128 408C142 410 153 425 159 433M568 505C586 494 590 483 601 479M606 480C618 482 625 495 635 501"
+      />
+    </g>
+    <g stroke="#6c8669" stroke-opacity=".35" stroke-linecap="round">
+      <path
+        d="M279 503C309 499 338 501 359 504M313 516C345 512 378 514 398 517M408 491C432 488 452 490 465 492"
+      />
+      <path
+        d="M365 542C388 539 414 540 435 543M481 528C501 525 522 526 535 529"
+        stroke-opacity=".14"
+      />
+    </g>
+    <g
+      transform="translate(428 499)"
+      stroke="#697f69"
+      stroke-opacity=".65"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M-16 3Q0 13 18 3M-12 5H13" stroke-width="1.6" />
+      <path d="M-2 3V-12L8 1M-2-10L-10 0H-2" stroke-width="1.1" />
+      <path d="M-20 15Q0 12 21 16" stroke-width=".8" stroke-opacity=".18" />
+    </g>
+  </g>
+</svg>
