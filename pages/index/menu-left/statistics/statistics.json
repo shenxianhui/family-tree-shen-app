@@ -2,5 +2,10 @@
   "usingComponents": {
     "ec-canvas": "../../../../ec-canvas/ec-canvas"
   },
-  "disableScroll": true
+  "disableScroll": true,
+  "navigationStyle": "default",
+  "navigationBarTitleText": "世代概览",
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb"
 }

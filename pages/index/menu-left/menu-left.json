@@ -1,6 +1,9 @@
 {
   "usingComponents": {},
-	"navigationBarTitleText": "碧霄",
+  "navigationBarTitleText": "族人",
   "disableScroll": true,
-  "navigationStyle": "default"
+  "navigationStyle": "default",
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb"
 }

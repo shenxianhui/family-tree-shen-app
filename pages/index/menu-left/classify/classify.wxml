@@ -1,68 +1,125 @@
-<!-- 筛选 -->
-<view class="classify">
-	<van-search
-		value="{{ searchVal }}"
-		placeholder="请输入姓名"
-		bind:change="changeSearch"
-	></van-search>
-
-	<view class="classify-content">
-		<view class="sidebar-wrap">
-			<van-sidebar
-				custom-class="sidebar"
-				active-key="{{ currentSideItem }}"
-				bind:change="changeSidebar"
-			>
-				<van-sidebar-item
-					wx:for="{{sidebarItemList}}"
-					wx:key="index"
-					custom-class="sidebar-item-class"
-					title="{{item}}"
-				/>
-			</van-sidebar>
-		</view>
-
-		<view wx:if="{{!sideContentList.length}}" class="no-side-content">
-			<van-empty class="empty" image="search" description="搜索内容为空" />
-		</view>
-		<scroll-view wx:if="{{sideContentList.length}}" scroll-y="true" class="side-content" bindscrolltolower="scrolLower">
-			<view class="side-content-wrap">
-				<view
-					wx:for="{{sideContentList}}"
-					wx:key="index"
-					class="user-card"
-					bindtap="handleCard"
-					data-data="{{item}}"
-				>
-					<view class="avatar">
-						<view
-							wx:if="{{item.sex === 1 && (!item.age || item.age > 18)}}"
-							class="icon iconfont icon-avatar_man avatar-icon"
-						></view>
-						<view
-							wx:if="{{item.sex === 2 && (!item.age || item.age > 18)}}"
-							class="icon iconfont icon-avatar_woman avatar-icon"
-						></view>
-						<view
-							wx:if="{{item.sex === 1 && item.age && item.age <= 18}}"
-							class="icon iconfont icon-avatar_boy avatar-icon"
-						></view>
-						<view
-							wx:if="{{item.sex === 2 && item.age && item.age <= 18}}"
-							class="icon iconfont icon-avatar_girl avatar-icon"
-						></view>
-					</view>
-					<view class="name">{{item.name}}</view>
-				</view>
-			</view>
-			<view class="loading">
-				<van-loading
-					wx:if="{{loading}}"
-					type="spinner"
-					size="50rpx"
-					color="#cccccc"
-				/>
-			</view>
-		</scroll-view>
-	</view>
+<view class="folio-page classify">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 按世寻亲</text>
+    <view class="directory-heading">
+      <text class="folio-title">族人名录</text>
+      <text class="directory-total">谱载 {{totalCount}} 人</text>
+    </view>
+    <text class="folio-subtitle">循名寻访，见字如晤</text>
+  </view>
+  <view class="people-search">
+    <view class="search-symbol" aria-hidden="true"></view>
+    <input
+      class="search-input"
+      value="{{searchVal}}"
+      placeholder="输入姓名，寻访族人"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      bindinput="changeSearch"
+    />
+    <text wx:if="{{searchVal}}" class="search-clear" bindtap="clearSearch" aria-role="button"
+      >清除</text
+    >
+  </view>
+  <view class="directory-summary">
+    <view class="summary-heading">
+      <text class="summary-title">{{currentGenerationLabel}}</text>
+      <text class="summary-count">{{resultCount}} 位{{searchVal ? '匹配' : '族人'}}</text>
+    </view>
+    <text class="summary-hint"
+      >{{searchVal ? '姓名包含「' + searchVal + '」' : '按世编排 · 点击姓名阅小传'}}</text
+    >
+  </view>
+  <view class="classify-content">
+    <scroll-view class="generation-list" scroll-y show-scrollbar="{{false}}">
+      <view
+        wx:for="{{sidebarItemList}}"
+        wx:key="level"
+        class="generation-item {{currentSideItem === item.level ? 'generation-active' : ''}}"
+        aria-role="button"
+        aria-label="{{item.label}}，{{item.count}}位族人"
+        hover-class="generation-hover"
+        bindtap="changeSidebar"
+        data-level="{{item.level}}"
+      >
+        <text class="generation-label">{{item.label}}</text>
+        <text class="generation-count">{{item.count}} 人</text>
+      </view>
+    </scroll-view>
+    <scroll-view
+      class="people-list"
+      scroll-y
+      show-scrollbar="{{false}}"
+      scroll-top="{{listScrollTop}}"
+      lower-threshold="120"
+      bindscroll="handleListScroll"
+      bindscrolltolower="loadMore"
+    >
+      <view class="people-list-content">
+        <view wx:for="{{sideContentList}}" wx:key="directoryId" class="person-record">
+          <view wx:if="{{item.startsGeneration && !currentSideItem}}" class="generation-heading">
+            <text class="generation-title">第{{item.level}}世</text>
+            <view class="generation-rule" aria-hidden="true"></view>
+            <text class="generation-size">{{item.generationCount}} 位</text>
+          </view>
+          <view
+            class="person-row"
+            aria-role="button"
+            aria-label="{{item.name}}，第{{item.level}}世，{{item.parent ? '父亲' + item.parent : '始祖'}}，查看族人小传"
+            hover-class="folio-row-active"
+            bindtap="handleCard"
+            data-id="{{item.directoryId}}"
+          >
+            <view class="person-copy">
+              <view class="person-heading">
+                <text class="row-title"
+                  >{{item.nameBefore}}<text class="name-match">{{item.nameMatch}}</text
+                  >{{item.nameAfter}}</text
+                >
+                <text class="person-sex {{item.sex === 2 ? 'female' : ''}}"
+                  >{{item.sex === 2 ? '女' : '男'}}</text
+                >
+              </view>
+              <view class="person-context">
+                <text class="person-relation"
+                  >{{item.parent ? '父亲 · ' + item.parent : '始祖 · 本谱首世'}}</text
+                >
+                <text wx:if="{{item.childCount}}" class="person-children"
+                  >子女 {{item.childCount}} 人</text
+                >
+              </view>
+            </view>
+            <view class="folio-arrow" aria-hidden="true"></view>
+          </view>
+        </view>
+        <view wx:if="{{!sideContentList.length}}" class="directory-empty">
+          <text class="empty-mark">寻</text>
+          <text class="empty-title"
+            >{{currentSideItem ? '本世未找到匹配族人' : '暂未寻得族人'}}</text
+          >
+          <text class="folio-note">换个姓名，或试试其他世代</text>
+          <text
+            wx:if="{{searchVal || currentSideItem}}"
+            class="reset-filters"
+            aria-role="button"
+            bindtap="resetFilters"
+            >重置筛选</text
+          >
+        </view>
+        <view wx:else class="directory-end">
+          <text class="directory-progress"
+            >已列 {{sideContentList.length}} / {{resultCount}} 位</text
+          >
+          <text
+            wx:if="{{sideContentList.length < resultCount}}"
+            class="load-more"
+            aria-role="button"
+            bindtap="loadMore"
+            >继续查阅</text
+          >
+          <text wx:else class="directory-complete">本页族人已列全</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
 </view>

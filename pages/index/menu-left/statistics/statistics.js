@@ -1,119 +1,96 @@
-/*
- * @Author: shenxh
- * @Date: 2021-08-31 09:46:10
- * @LastEditors: shenxh
- * @LastEditTime: 2022-05-07 09:31:49
- * @Description: 柱状统计图
- */
 import * as echarts from '../../../../ec-canvas/echarts';
 import ancestors from '../../../../assets/data/ancestors-tree';
 import { formatTreeData } from '../../../../utils/util';
 
-let chartData = {
+const chartData = {
   total: 0,
-  manList: [],
-  womanList: [],
+  male: 0,
+  female: 0,
+  generations: [],
 };
 
-getQua(formatTreeData([ancestors]));
+function collectGenerations(list) {
+  list.forEach(item => {
+    const index = item.level - 1;
+    if (!chartData.generations[index]) {
+      chartData.generations[index] = { name: item.level + '世', male: 0, female: 0 };
+    }
+    const key = item.sex === 2 ? 'female' : 'male';
+    chartData.total++;
+    chartData[key]++;
+    chartData.generations[index][key]++;
+    collectGenerations(item.children || []);
+  });
+}
+
+collectGenerations(formatTreeData([ancestors]));
+
 function initChart(canvas, width, height, dpr) {
   const chart = echarts.init(canvas, null, {
-    width: width,
-    height: height,
-    devicePixelRatio: dpr, // new
+    width,
+    height,
+    devicePixelRatio: dpr,
   });
   canvas.setChart(chart);
 
-  const option = {
-    title: {
-      text: '总计: ' + chartData.total + ' 人',
-      textStyle: {
-        color: '#fff',
-        fontSize: 20,
-      },
-      bottom: '8%',
-      right: '6%',
-    },
-    // backgroundColor: '#323a5e',
-    grid: {
-      top: '20%',
-      left: '5%',
-      right: '15%',
-      bottom: '15%',
-      containLabel: true,
+  chart.setOption({
+    color: ['#768d6b', '#b98870'],
+    backgroundColor: 'transparent',
+    grid: { top: 48, left: 8, right: 12, bottom: 56, containLabel: true },
+    legend: {
+      top: 4,
+      right: 8,
+      itemWidth: 12,
+      itemHeight: 8,
+      textStyle: { color: '#787d66', fontSize: 12 },
+      data: ['男', '女'],
     },
     tooltip: {
       trigger: 'axis',
-      axisPointer: {
-        // 坐标轴指示器，坐标轴触发有效
-        type: 'shadow', // 默认为直线，可选为：'line' | 'shadow'
-      },
+      backgroundColor: '#f7f4eb',
+      borderColor: '#d4d1bd',
+      borderWidth: 1,
+      textStyle: { color: '#344b3d', fontSize: 12 },
+      axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(178, 187, 155, 0.15)' } },
+      confine: true,
     },
-    legend: {
-      top: '10%',
-      data: ['男', '女'],
-      textStyle: {
-        color: '#fff',
-      },
+    xAxis: {
+      type: 'category',
+      data: chartData.generations.map(item => item.name),
+      axisLine: { lineStyle: { color: '#cbcbb6' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#7e836c', fontSize: 11, margin: 12 },
     },
-    xAxis: [
+    yAxis: {
+      name: '人数',
+      type: 'value',
+      minInterval: 1,
+      nameTextStyle: { color: '#8a8672', fontSize: 11 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: '#8a8672', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#e0dccd', type: 'dashed' } },
+    },
+    dataZoom: [
+      { type: 'inside', xAxisIndex: 0 },
       {
-        name: '世数',
-        type: 'category',
-        boundaryGap: true,
-        axisLine: {
-          // 坐标轴轴线相关设置。数学上的x轴
-          show: true,
-          lineStyle: {
-            color: '#fff',
-          },
+        type: 'slider',
+        xAxisIndex: 0,
+        startValue: 0,
+        endValue: Math.min(9, chartData.generations.length - 1),
+        left: 36,
+        right: 12,
+        bottom: 8,
+        height: 16,
+        showDetail: false,
+        borderColor: '#ded9c9',
+        backgroundColor: 'rgba(211, 210, 188, 0.2)',
+        fillerColor: 'rgba(133, 153, 112, 0.22)',
+        dataBackground: {
+          lineStyle: { color: '#a8b095' },
+          areaStyle: { color: '#d0d4be' },
         },
-        nameTextStyle: {
-          color: '#fff',
-        },
-        axisLabel: {
-          // 坐标轴刻度标签的相关设置
-          textStyle: {
-            color: '#d1e6eb',
-            margin: 15,
-          },
-        },
-        axisTick: {
-          show: false,
-        },
-        data: chartData.manList.map(item => {
-          return item.name;
-        }),
-      },
-    ],
-    yAxis: [
-      {
-        name: '数量',
-        type: 'value',
-        splitLine: {
-          show: true,
-          lineStyle: {
-            color: '#848be233',
-          },
-        },
-        axisLine: {
-          show: true,
-          lineStyle: {
-            color: '#848be233',
-          },
-        },
-        nameTextStyle: {
-          color: '#fff',
-        },
-        axisLabel: {
-          // margin: 20,
-          textStyle: {
-            color: '#d1e6eb',
-          },
-        },
-        axisTick: {
-          show: false,
-        },
+        handleStyle: { color: '#97a586', borderColor: '#97a586' },
       },
     ],
     series: [
@@ -121,128 +98,37 @@ function initChart(canvas, width, height, dpr) {
         name: '男',
         type: 'bar',
         stack: 'total',
-        // barWidth: 20,
-        tooltip: {
-          show: true,
-        },
-        label: {
-          show: true,
-          position: 'top',
-          textStyle: {
-            color: '#fff',
-          },
-        },
-        itemStyle: {
-          normal: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: '#00feff',
-              },
-              {
-                offset: 1,
-                color: '#027eff',
-              },
-            ]),
-            // barBorderRadius: 100,
-          },
-        },
-        data: chartData.manList,
+        barMaxWidth: 24,
+        data: chartData.generations.map(item => item.male),
       },
       {
         name: '女',
         type: 'bar',
         stack: 'total',
-        // barWidth: 20,
-        tooltip: {
-          show: true,
-        },
-        label: {
-          show: true,
-          position: 'top',
-          textStyle: {
-            color: '#fff',
-          },
-        },
-        itemStyle: {
-          normal: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: '#ffcaca',
-              },
-              {
-                offset: 1,
-                color: '#ff7070',
-              },
-            ]),
-            // barBorderRadius: 100,
-          },
-        },
-        data: chartData.womanList,
+        barMaxWidth: 24,
+        itemStyle: { barBorderRadius: [3, 3, 0, 0] },
+        data: chartData.generations.map(item => item.female),
       },
     ],
-  };
+  });
 
-  chart.setOption(option);
   return chart;
-}
-
-function getQua(list) {
-  if (list && list.length) {
-    list.forEach(item => {
-      const level = item.level;
-
-      chartData.total++;
-
-      if (item.sex === 1) {
-        if (!chartData.manList[level - 1]) {
-          chartData.manList[level - 1] = {
-            value: 0,
-          };
-        }
-        chartData.manList[level - 1].value++;
-        chartData.manList[level - 1].name = level + '世';
-      } else {
-        if (!chartData.womanList[level - 1]) {
-          chartData.womanList[level - 1] = {
-            value: 0,
-          };
-        }
-        chartData.womanList[level - 1].value++;
-        chartData.womanList[level - 1].name = level + '世';
-      }
-
-      getQua(item.children);
-    });
-  }
 }
 
 Page({
   data: {
-    ec: {
-      onInit: initChart,
-    },
+    totalCount: chartData.total,
+    maleCount: chartData.male,
+    femaleCount: chartData.female,
+    generationCount: chartData.generations.length,
+    ec: { onInit: initChart },
   },
 
-  // 页面被用户分享时执行
   onShareAppMessage() {
-    return {
-      title: '申氏族谱',
-      path: '/pages/index/index',
-    };
+    return { title: '申氏族谱', path: '/pages/index/index' };
   },
 
-  // 分享朋友圈
   onShareTimeline() {
-    return {
-      title: '申氏族谱',
-      query: '/pages/index/index',
-    };
-  },
-
-  // 返回按钮
-  handleBack() {
-    wx.navigateBack();
+    return { title: '申氏族谱', query: '/pages/index/index' };
   },
 });

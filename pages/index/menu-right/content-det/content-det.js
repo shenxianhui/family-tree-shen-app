@@ -11,6 +11,9 @@ Page({
     const eventChannel = this.getOpenerEventChannel();
 
     eventChannel.on('data', data => {
+      wx.setNavigationBarTitle({
+        title: data.displayTitle || data.title || '文史拾遗',
+      });
       this.setData({
         data,
       });

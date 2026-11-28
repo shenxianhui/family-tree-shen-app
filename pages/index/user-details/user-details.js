@@ -16,7 +16,7 @@ Page({
 
     eventChannel.on('data', data => {
       wx.setNavigationBarTitle({
-        title: data.name + '个人资料',
+        title: data.name + ' · 小传',
       });
 
       this.setData({

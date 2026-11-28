@@ -1,5 +1,9 @@
 {
   "usingComponents": {},
   "navigationStyle": "default",
-	"navigationBarTitleText": "琳琅"
+  "navigationBarTitleText": "文史",
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb",
+  "disableScroll": true
 }

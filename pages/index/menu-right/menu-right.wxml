@@ -1,16 +1,33 @@
-<view class="course">
-  <view class="course-content">
-    <view
-      wx:for="{{courseData}}"
-      wx:key="index"
-      class="course-card"
-      bindtap="handleCard"
-      data-data="{{item}}"
-    >
-      <view class="title">{{item.title}}</view>
-    </view>
+<view class="folio-page literature">
+  <view class="folio-heading">
+    <text class="folio-kicker">申氏家乘 · 文史篇</text>
+    <text class="folio-title">文史</text>
+    <text class="folio-subtitle">一纸家书，留住来时故事</text>
   </view>
-  <!-- <view class="no-content">
-    <van-empty description="正在开发中, 敬请期待" />
-  </view> -->
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <view class="folio-section-heading">
+        <text class="folio-section-title">家乘目录</text>
+        <text class="folio-note">共 {{courseData.length}} 篇</text>
+      </view>
+      <view
+        wx:for="{{courseData}}"
+        wx:key="title"
+        class="chapter-row"
+        aria-role="button"
+        aria-label="{{item.displayTitle}}，{{item.summary}}"
+        hover-class="folio-row-active"
+        bindtap="handleCard"
+        data-data="{{item}}"
+      >
+        <text class="chapter-number">{{item.number}}</text>
+        <view class="chapter-copy">
+          <text class="row-title">{{item.displayTitle}}</text>
+          <text class="chapter-summary">{{item.summary}}</text>
+        </view>
+        <view class="folio-arrow" aria-hidden="true"></view>
+      </view>
+      <text class="folio-footer">存一族文脉 · 传世代家风</text>
+    </view>
+  </scroll-view>
 </view>

@@ -1,63 +1,55 @@
 import courseData from '../../../assets/data/course';
 
+const chapterLabels = {
+  申姓始祖: { title: '始祖源流', summary: '追溯申姓始祖与家族根脉' },
+  申氏图腾: { title: '姓氏图腾', summary: '申字的本义与图腾释义' },
+  申氏家族烈士: { title: '英烈纪念', summary: '铭记为国捐躯的家族先辈' },
+  在抗日战争和解放战争中申氏家族走出的英雄: {
+    title: '烽火群英',
+    summary: '抗日战争与解放战争中的申氏人物',
+  },
+  申氏家族第一位将军: { title: '申氏首将', summary: '家族第一位将军的生平事迹' },
+  申氏家族新中国成立后早期的大学生: {
+    title: '早期学子',
+    summary: '新中国成立后早期大学生的求学足迹',
+  },
+  申氏家族名士: { title: '乡贤名录', summary: '记述家族名士与乡贤事迹' },
+  申氏家族解放后任职的村党支部书记: {
+    title: '历任村支书',
+    summary: '解放后任职的村党支部书记',
+  },
+  申氏家族功名榜: { title: '功名录', summary: '留存家族历代功名记载' },
+  申氏家族族规: { title: '族规家训', summary: '传承处世之道与治家之训' },
+  申氏家族传承武术: { title: '武术传承', summary: '申氏拳术、兵器与习武传统' },
+  老族谱史料转载: { title: '旧谱拾遗', summary: '重读旧谱中的家族史料' },
+  申小屯申氏辈份韵歌: { title: '申小屯辈分歌', summary: '申小屯一支的世代字辈' },
+  郭胡疃申氏辈份韵歌: { title: '郭胡疃辈分歌', summary: '郭胡疃一支的世代字辈' },
+  申小屯村概况: { title: '故里概况', summary: '申小屯村的乡土记载' },
+};
+
 Page({
   data: {
-    courseData,
+    courseData: courseData.map((article, index) => {
+      const label = chapterLabels[article.title];
+      return {
+        ...article,
+        displayTitle: label ? label.title : article.title,
+        summary: label ? label.summary : '家族人物与文献记载',
+        number: ('0' + (index + 1)).slice(-2),
+      };
+    }),
   },
 
-  watch: {},
-
-  /* 生命周期 */
-  // 页面创建时执行
-  // onLoad(options) {},
-
-  // 页面出现在前台时执行
-  // onShow() {},
-
-  // 页面首次渲染完毕时执行
-  // onReady() {},
-
-  // 页面从前台变为后台时执行
-  // onHide() {},
-
-  // 页面销毁时执行
-  // onUnload() {},
-
-  // 触发下拉刷新时执行
-  // onPullDownRefresh() {},
-
-  // 页面触底时执行
-  // onReachBottom() {},
-
-  // 页面被用户分享时执行
   onShareAppMessage() {
-    return {
-      title: '申氏族谱',
-      path: '/pages/index/index',
-    };
+    return { title: '申氏族谱', path: '/pages/index/index' };
   },
 
-  // 分享朋友圈
   onShareTimeline() {
-    return {
-      title: '申氏族谱',
-      query: '/pages/index/index',
-    };
+    return { title: '申氏族谱', query: '/pages/index/index' };
   },
 
-  // 页面滚动时执行
-  // onPageScroll() {},
-
-  // 页面尺寸变化时执行
-  // onResize() {},
-
-  // tab 点击时执行
-  // onTabItemTap(item) {},
-
-  /* 事件响应函数 */
   handleCard(evt) {
     const { data } = evt.currentTarget.dataset;
-
     wx.navigateTo({
       url: '/pages/index/menu-right/content-det/content-det',
       success: res => {

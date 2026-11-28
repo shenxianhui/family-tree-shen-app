@@ -1,6 +1,9 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "筛选",
+  "navigationBarTitleText": "族人名录",
   "navigationStyle": "default",
-  "disableScroll": true
+  "disableScroll": true,
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb"
 }

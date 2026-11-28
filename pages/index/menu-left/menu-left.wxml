@@ -1,14 +1,31 @@
-<view class="menu-left">
-	<view class="wrap">
-		<view
-			wx:for="{{list}}"
-			wx:key="index"
-			class="card"
-			bindtap="handleBtn"
-			data-data="{{item}}"
-		>
-			<view class="icon iconfont {{item.icon}}"></view>
-			<view class="name">{{item.name}}</view>
-		</view>
-	</view>
+<view class="folio-page people-home">
+  <view class="folio-heading">
+    <text class="folio-kicker">申氏家乘 · 族人篇</text>
+    <text class="folio-title">族人</text>
+    <text class="folio-subtitle">同宗同源，世代相亲</text>
+  </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <view class="people-menu">
+        <view
+          wx:for="{{list}}"
+          wx:key="page"
+          class="people-entry"
+          aria-role="button"
+          aria-label="{{item.name}}，{{item.description}}"
+          hover-class="folio-row-active"
+          bindtap="handleBtn"
+          data-data="{{item}}"
+        >
+          <text class="entry-number">{{item.number}}</text>
+          <view class="entry-copy">
+            <text class="row-title">{{item.name}}</text>
+            <text class="entry-description">{{item.description}}</text>
+          </view>
+          <view class="folio-arrow" aria-hidden="true"></view>
+        </view>
+      </view>
+      <text class="folio-footer">一脉相连 · 亲族有名</text>
+    </view>
+  </scroll-view>
 </view>

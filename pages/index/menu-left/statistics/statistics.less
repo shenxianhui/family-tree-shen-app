@@ -1,20 +1,59 @@
-.statistics {
-  position: relative;
+@import '../../../../assets/css/inner-pages.wxss';
+
+.population-summary {
+  display: flex;
+  padding: 22rpx 0 34rpx;
+  border-bottom: 1rpx solid #d8d4c2;
+}
+
+.population-item {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.population-item + .population-item {
+  border-left: 1rpx solid #ded9c9;
+}
+
+.population-value {
+  display: block;
+  color: #486548;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 52rpx;
+  line-height: 1.2;
+}
+
+.female-value {
+  color: #a5755d;
+}
+
+.population-label {
+  display: block;
+  margin-top: 10rpx;
+  color: #87836e;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.chart-wrap {
+  width: 100%;
+  height: 740rpx;
+  min-height: 320px;
+  margin-top: 24rpx;
+}
+
+.chart-wrap ec-canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  background-color: #323a5e;
-  .back {
-    position: absolute;
-    top: 80rpx;
-    left: 30rpx;
-    font-size: 38rpx;
-    font-weight: bold;
-    padding: 20rpx;
-    color: #fff;
-    z-index: 9;
-  }
-  ec-canvas {
-    width: 100%;
-    height: 100%;
-  }
+}
+
+.chart-help {
+  display: block;
+  padding: 20rpx 0;
+  color: #8d8874;
+  font-size: 21rpx;
+  line-height: 1.7;
+  text-align: center;
 }

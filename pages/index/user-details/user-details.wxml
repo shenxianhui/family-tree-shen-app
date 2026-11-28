@@ -1,35 +1,43 @@
-<!-- 用户详情 -->
-<view class="user-details">
-  <view class="user-details-content">
-    <view class="info">
-      <text class="label">姓名</text>
-      <text class="value">{{ userinfo.name || '-' }}</text>
-    </view>
-    <view class="info">
-      <text class="label">性别</text>
-      <text class="value">{{ userinfo.sex == 2 ? '女' : '男' }}</text>
-    </view>
-    <view class="info">
-      <text class="label">生日</text>
-      <text class="value">{{ userinfo.birthday || '-' }}</text>
-    </view>
-    <view class="info">
-      <text class="label">世数</text>
-      <text class="value">{{ userinfo.level || '-' }}</text>
-    </view>
-    <view class="info">
-      <text class="label">父亲</text>
-      <text class="value">{{ userinfo.parent || '-' }}</text>
-    </view>
-    <view class="info">
-      <text class="label">孩子</text>
-      <text class="value">
-				<text class="children" wx:for="{{userinfo.children}}">{{ item.name || '-' }}</text>
-			</text>
-    </view>
-    <view class="info">
-      <text class="label">简介</text>
-      <text class="value">{{ userinfo.info || '-' }}</text>
-    </view>
+<view class="folio-page user-details">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 生平与亲缘</text>
+    <text class="folio-title">族人小传</text>
   </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <view class="person-heading">
+        <text class="person-name" user-select>{{userinfo.name || '族人'}}</text>
+        <text wx:if="{{userinfo.name}}" class="person-meta"
+          >第{{userinfo.level || '—'}}世 · {{userinfo.sex === 2 ? '女' : '男'}}</text
+        >
+      </view>
+      <view class="folio-section-heading">
+        <text class="folio-section-title">世系档案</text>
+      </view>
+      <view class="archive-row">
+        <text class="archive-label">生辰</text>
+        <text class="archive-value" user-select>{{userinfo.birthday || '谱中未载'}}</text>
+      </view>
+      <view class="archive-row">
+        <text class="archive-label">父亲</text>
+        <text class="archive-value" user-select
+          >{{userinfo.parent || (userinfo.level === 1 ? '始祖' : '谱中未载')}}</text
+        >
+      </view>
+      <view class="archive-row">
+        <text class="archive-label">子女</text>
+        <view class="archive-value children-list">
+          <text wx:for="{{userinfo.children}}" wx:key="index" class="child-name" user-select
+            >{{item.name}}</text
+          >
+          <text wx:if="{{!userinfo.children || !userinfo.children.length}}">谱中未载</text>
+        </view>
+      </view>
+      <view class="folio-section-heading biography-heading">
+        <text class="folio-section-title">生平记述</text>
+      </view>
+      <text class="biography" user-select>{{userinfo.info || '谱中尚无更多记述。'}}</text>
+      <text class="folio-footer">记一人生平 · 续一脉亲缘</text>
+    </view>
+  </scroll-view>
 </view>

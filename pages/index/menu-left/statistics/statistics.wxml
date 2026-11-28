@@ -1,5 +1,34 @@
-<!-- 柱状统计图 -->
-<view class="statistics">
-	<text class="back" bindtap="handleBack">返回</text>
-  <ec-canvas id="chart-bar" canvas-id="chart-bar" ec="{{ ec }}"></ec-canvas>
+<view class="folio-page statistics">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 世代相承</text>
+    <text class="folio-title">世代概览</text>
+    <text class="folio-subtitle">一脉流长，枝叶渐茂</text>
+  </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <view class="population-summary">
+        <view class="population-item">
+          <text class="population-value">{{totalCount}}</text>
+          <text class="population-label">位族人</text>
+        </view>
+        <view class="population-item">
+          <text class="population-value">{{maleCount}}</text>
+          <text class="population-label">位男性</text>
+        </view>
+        <view class="population-item">
+          <text class="population-value female-value">{{femaleCount}}</text>
+          <text class="population-label">位女性</text>
+        </view>
+      </view>
+      <view class="folio-section-heading">
+        <text class="folio-section-title">各世人数</text>
+        <text class="folio-note">共 {{generationCount}} 世</text>
+      </view>
+      <view class="chart-wrap">
+        <ec-canvas id="chart-bar" canvas-id="chart-bar" ec="{{ec}}"></ec-canvas>
+      </view>
+      <text class="chart-help">拖动下方标尺，可查阅全部世代</text>
+      <text class="folio-footer">依族谱现有记载汇总</text>
+    </view>
+  </scroll-view>
 </view>

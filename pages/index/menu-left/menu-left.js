@@ -2,14 +2,16 @@ Page({
   data: {
     list: [
       {
-        name: '筛选',
+        name: '族人名录',
+        number: '壹',
+        description: '按姓名、世代查阅族人',
         page: '/pages/index/menu-left/classify/classify',
-        icon: 'icon-filter',
       },
       {
-        name: '统计',
+        name: '世代概览',
+        number: '贰',
+        description: '一览各世人数与男女分布',
         page: '/pages/index/menu-left/statistics/statistics',
-        icon: 'icon-statistics',
       },
     ],
   },

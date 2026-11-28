@@ -1,185 +1,155 @@
 import ancestors from '../../../../assets/data/ancestors-tree';
 import { formatTreeData } from '../../../../utils/util';
 
-let ancestorsData = {};
-
 Page({
   data: {
-    loading: false,
     searchVal: '',
     currentSideItem: 0,
+    currentGenerationLabel: '全部族人',
     sidebarItemList: [],
     sideContentList: [],
-    pageNo: 1,
-    pageSize: 40,
+    totalCount: 0,
+    resultCount: 0,
+    listScrollTop: 0,
   },
 
-  watch: {},
-
-  /* 生命周期 */
-  // 页面创建时执行
-  onLoad(options) {
+  onLoad() {
+    this.peopleByGeneration = {};
+    this.peopleById = {};
+    this.generationLevels = [];
+    this.filteredPeople = [];
+    this.pageSize = 40;
+    this.listScrollTop = 0;
     this.setTreeData(formatTreeData([ancestors]));
+    this.generationLevels = Object.keys(this.peopleByGeneration)
+      .map(Number)
+      .sort((left, right) => left - right);
+    this.allPeople = this.generationLevels.reduce(
+      (people, level) => people.concat(this.peopleByGeneration[level]),
+      [],
+    );
+    this.setData({ totalCount: this.allPeople.length });
+    this.refreshDirectory();
+  },
 
-    let arr = [
-      ...Object.keys(ancestorsData).map(item => {
-        // 获取全部数据
-        if (!ancestorsData[0]) {
-          ancestorsData[0] = [];
-        }
-        ancestorsData[0].push(...ancestorsData[+item]);
+  onShareAppMessage() {
+    return { title: '申氏族谱', path: '/pages/index/index' };
+  },
 
-        return item + '世';
-      }),
+  onShareTimeline() {
+    return { title: '申氏族谱', query: '/pages/index/index' };
+  },
+
+  setTreeData(list, parentPath = '') {
+    list.forEach((person, index) => {
+      const directoryId = parentPath ? parentPath + '-' + index : String(index);
+      const entry = { ...person, directoryId };
+      if (!this.peopleByGeneration[person.level]) {
+        this.peopleByGeneration[person.level] = [];
+      }
+      this.peopleByGeneration[person.level].push(entry);
+      this.peopleById[directoryId] = entry;
+      this.setTreeData(person.children || [], directoryId);
+    });
+  },
+
+  changeSearch(event) {
+    this.setData({ searchVal: event.detail.value });
+    this.refreshDirectory();
+  },
+
+  clearSearch() {
+    this.setData({ searchVal: '' });
+    this.refreshDirectory();
+  },
+
+  resetFilters() {
+    this.setData({ searchVal: '', currentSideItem: 0 });
+    this.refreshDirectory();
+  },
+
+  changeSidebar(event) {
+    const level = Number(event.currentTarget.dataset.level);
+    if (level === this.data.currentSideItem) return;
+    this.setData({ currentSideItem: level });
+    this.refreshDirectory();
+  },
+
+  refreshDirectory() {
+    const { currentSideItem, searchVal } = this.data;
+    this.keyword = searchVal.trim();
+    const matchedPeople = this.allPeople.filter(person => person.name.includes(this.keyword));
+    this.generationCounts = {};
+    matchedPeople.forEach(person => {
+      this.generationCounts[person.level] = (this.generationCounts[person.level] || 0) + 1;
+    });
+    this.filteredPeople = currentSideItem
+      ? matchedPeople.filter(person => person.level === currentSideItem)
+      : matchedPeople;
+
+    const sidebarItemList = [
+      { level: 0, label: '全部', count: matchedPeople.length },
+      ...this.generationLevels.map(level => ({
+        level,
+        label: level + '世',
+        count: this.generationCounts[level] || 0,
+      })),
     ];
 
-    this.setData({
-      sidebarItemList: ['全部', ...arr],
-    });
-    this.loadMore();
+    this.setData(
+      {
+        sidebarItemList,
+        currentGenerationLabel: currentSideItem ? '第' + currentSideItem + '世' : '全部族人',
+        resultCount: this.filteredPeople.length,
+        sideContentList: this.createRows(0, this.pageSize),
+        listScrollTop: this.listScrollTop,
+      },
+      () => {
+        this.listScrollTop = 0;
+        this.setData({ listScrollTop: 0 });
+      },
+    );
   },
 
-  // 页面出现在前台时执行
-  // onShow() {},
-
-  // 页面首次渲染完毕时执行
-  // onReady() {},
-
-  // 页面从前台变为后台时执行
-  // onHide() {},
-
-  // 页面销毁时执行
-  onUnload() {
-    ancestorsData = {};
-  },
-
-  // 触发下拉刷新时执行
-  // onPullDownRefresh() {},
-
-  // 页面触底时执行
-  // onReachBottom() {},
-
-  // 页面被用户分享时执行
-  onShareAppMessage() {
-    return {
-      title: '申氏族谱',
-      path: '/pages/index/index',
-    };
-  },
-
-  // 分享朋友圈
-  onShareTimeline() {
-    return {
-      title: '申氏族谱',
-      query: '/pages/index/index',
-    };
-  },
-
-  // 页面滚动时执行
-  // onPageScroll() {},
-
-  // 页面尺寸变化时执行
-  // onResize() {},
-
-  // tab 点击时执行
-  // onTabItemTap(item) {},
-
-  /* 事件响应函数 */
-  // 搜索框输入事件
-  changeSearch(e) {
-    this.setData({
-      pageNo: 1,
-      searchVal: e.detail,
-      currentSideItem: 0,
-      sideContentList: [],
-    });
-    this.loadMore();
-  },
-
-  // 侧边栏选择事件
-  changeSidebar(evt) {
-    const { detail } = evt;
-
-    this.setData({
-      pageNo: 1,
-      currentSideItem: detail,
-      sideContentList: [],
-    });
-    this.loadMore();
-  },
-
-  // 设置数据
-  setTreeData(list) {
-    if (!list || !list.length) return;
-
-    list.forEach(item => {
-      if (!ancestorsData[item.level]) {
-        ancestorsData[item.level] = [];
-      }
-      ancestorsData[item.level].push(item);
-
-      this.setTreeData(item.children);
+  createRows(start, end) {
+    return this.filteredPeople.slice(start, end).map((person, index) => {
+      const previous = this.filteredPeople[start + index - 1];
+      const matchIndex = this.keyword ? person.name.indexOf(this.keyword) : -1;
+      return {
+        directoryId: person.directoryId,
+        name: person.name,
+        level: person.level,
+        sex: person.sex,
+        parent: person.parent,
+        childCount: (person.children || []).length,
+        startsGeneration: !previous || previous.level !== person.level,
+        generationCount: this.generationCounts[person.level] || 0,
+        nameBefore: matchIndex >= 0 ? person.name.slice(0, matchIndex) : person.name,
+        nameMatch: matchIndex >= 0 ? this.keyword : '',
+        nameAfter: matchIndex >= 0 ? person.name.slice(matchIndex + this.keyword.length) : '',
+      };
     });
   },
 
-  // 点击头像卡片
-  handleCard(evt) {
-    const { data } = evt.currentTarget.dataset;
+  handleListScroll(event) {
+    this.listScrollTop = event.detail.scrollTop;
+  },
 
+  loadMore() {
+    const start = this.data.sideContentList.length;
+    if (start >= this.filteredPeople.length) return;
+    const rows = this.createRows(start, start + this.pageSize);
+    this.setData({ sideContentList: this.data.sideContentList.concat(rows) });
+  },
+
+  handleCard(event) {
+    const person = this.peopleById[event.currentTarget.dataset.id];
+    if (!person) return;
     wx.navigateTo({
       url: '/pages/index/user-details/user-details',
-      success: res => {
-        res.eventChannel.emit('data', data);
+      success: result => {
+        result.eventChannel.emit('data', person);
       },
-    });
-  },
-
-  // 滚动到底部
-  scrolLower(evt) {
-    const { sideContentList, pageNo } = this.data;
-    const filterArr = this.filterUser();
-
-    if (sideContentList.length >= filterArr.length) return;
-
-    this.setData({
-      loading: true,
-      pageNo: pageNo + 1,
-    });
-    this.loadMore();
-  },
-
-  // 加载更多
-  loadMore() {
-    const { sideContentList, pageNo, pageSize } = this.data;
-    const filterArr = this.filterUser();
-
-    if (sideContentList.length < filterArr.length) {
-      let oldArr = sideContentList;
-      const sliceArr = filterArr.slice((pageNo - 1) * pageSize, pageNo * pageSize);
-
-      if (!sliceArr.length) return;
-
-      oldArr.push(...sliceArr);
-
-      this.setData({
-        loading: false,
-        sideContentList: oldArr,
-      });
-    } else {
-      this.setData({
-        loading: false,
-      });
-    }
-  },
-
-  // 搜索过滤
-  filterUser() {
-    const { currentSideItem, searchVal } = this.data;
-
-    if (!ancestorsData[currentSideItem]) return [];
-
-    return ancestorsData[currentSideItem].filter(item => {
-      return item.name.includes(searchVal);
     });
   },
 });
