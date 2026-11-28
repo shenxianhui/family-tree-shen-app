@@ -1,0 +1,135 @@
+.lookup {
+  padding: 22rpx 0;
+}
+
+.lookup-label {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #8f8067;
+  font-size: 23rpx;
+  line-height: 1.6;
+  letter-spacing: 2rpx;
+}
+
+.lookup-input-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #b9bda5;
+}
+
+.lookup-search-icon {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 25rpx;
+  height: 25rpx;
+  margin: 0 24rpx 0 4rpx;
+  border: 2rpx solid #8b947b;
+  border-radius: 50%;
+}
+
+.lookup-search-icon::after {
+  position: absolute;
+  right: -8rpx;
+  bottom: -5rpx;
+  width: 12rpx;
+  height: 2rpx;
+  background: #8b947b;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.lookup-input {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  color: #344b3d;
+  font-size: 27rpx;
+}
+
+.lookup-placeholder {
+  color: #a09b87;
+}
+
+.lookup-selected {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0 20rpx;
+  border-bottom: 1rpx solid #c8cdb6;
+}
+
+.selected-copy,
+.result-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.selected-name {
+  display: block;
+  color: #3d5542;
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 36rpx;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.selected-meta,
+.result-meta {
+  display: block;
+  margin-top: 6rpx;
+  color: #8c8873;
+  font-size: 22rpx;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.lookup-change,
+.result-select {
+  flex-shrink: 0;
+  padding: 20rpx 0 20rpx 24rpx;
+  color: #a0785e;
+  font-size: 23rpx;
+}
+
+.lookup-summary {
+  display: block;
+  padding: 18rpx 0 12rpx;
+  color: #90846c;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.lookup-results {
+  width: 100%;
+  max-height: 38vh;
+}
+
+.lookup-result {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: 104rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #e3dece;
+}
+
+.result-name {
+  display: block;
+  color: #40583f;
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 29rpx;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.lookup-hover {
+  background: rgba(184, 193, 160, 0.12);
+}
+
+.lookup-more {
+  display: block;
+  padding: 24rpx 0;
+  color: #7c896c;
+  font-size: 23rpx;
+  text-align: center;
+}

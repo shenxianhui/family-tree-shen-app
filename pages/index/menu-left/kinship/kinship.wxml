@@ -1,0 +1,82 @@
+<view class="folio-page kinship">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 同源相亲</text>
+    <text class="folio-title">亲缘查询</text>
+    <text class="folio-subtitle">两人一脉，循谱见亲缘</text>
+  </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <person-lookup label="第一位族人" selected-id="{{firstId}}" bind:select="selectFirst" />
+      <person-lookup label="第二位族人" selected-id="{{secondId}}" bind:select="selectSecond" />
+      <view wx:if="{{result}}" class="kinship-result">
+        <text class="relationship-label">{{result.label}}</text>
+        <text class="relationship-description">{{result.description}}</text>
+        <view class="folio-section-heading">
+          <text class="folio-section-title"
+            >{{firstId === secondId ? '所选族人' : '最近的共同祖先'}}</text
+          >
+          <text class="folio-note">第{{result.ancestor.level}}世</text>
+        </view>
+        <view
+          class="ancestor-row"
+          hover-class="folio-row-active"
+          aria-role="button"
+          bindtap="viewPerson"
+          data-id="{{result.ancestor.id}}"
+        >
+          <text class="ancestor-name">{{result.ancestor.name}}</text>
+          <text class="tool-link">阅小传</text>
+        </view>
+        <view wx:if="{{firstId !== secondId}}" class="lineage-columns">
+          <view class="kinship-path">
+            <text class="path-heading">至 {{result.firstName}}</text>
+            <text class="path-distance">相隔 {{result.firstDistance}} 代</text>
+            <view class="timeline">
+              <view
+                wx:for="{{result.firstPath}}"
+                wx:key="id"
+                class="lineage-item {{item.id === firstId ? 'lineage-selected' : ''}}"
+                aria-role="button"
+                hover-class="folio-row-active"
+                bindtap="viewPerson"
+                data-id="{{item.id}}"
+              >
+                <view class="lineage-pin" aria-hidden="true"></view>
+                <view class="lineage-copy">
+                  <text class="lineage-name">{{item.name}}</text>
+                  <text class="lineage-meta">第{{item.level}}世</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="kinship-path">
+            <text class="path-heading">至 {{result.secondName}}</text>
+            <text class="path-distance">相隔 {{result.secondDistance}} 代</text>
+            <view class="timeline">
+              <view
+                wx:for="{{result.secondPath}}"
+                wx:key="id"
+                class="lineage-item {{item.id === secondId ? 'lineage-selected' : ''}}"
+                aria-role="button"
+                hover-class="folio-row-active"
+                bindtap="viewPerson"
+                data-id="{{item.id}}"
+              >
+                <view class="lineage-pin" aria-hidden="true"></view>
+                <view class="lineage-copy">
+                  <text class="lineage-name">{{item.name}}</text>
+                  <text class="lineage-meta">第{{item.level}}世</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <text class="folio-footer">循族谱世系 · 见同源亲缘</text>
+      </view>
+      <view wx:else class="tool-empty">
+        <text class="tool-empty-title">选择两位族人，查寻共同祖先</text>
+        <text class="folio-note">结果会同时展示两人与共同祖先之间的世系路径。</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "usingComponents": {},
+  "navigationStyle": "default",
+  "navigationBarTitleText": "支系分布",
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb",
+  "disableScroll": true
+}

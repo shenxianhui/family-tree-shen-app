@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "person-lookup": "/components/person-lookup/person-lookup"
+  },
+  "navigationStyle": "default",
+  "navigationBarTitleText": "亲缘查询",
+  "navigationBarBackgroundColor": "#f7f4eb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f7f4eb",
+  "disableScroll": true
+}

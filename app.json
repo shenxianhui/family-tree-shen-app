@@ -10,6 +10,10 @@
     "pages/index/menu-left/menu-left",
     "pages/index/menu-left/statistics/statistics",
     "pages/index/menu-left/classify/classify",
+    "pages/index/menu-left/roots/roots",
+    "pages/index/menu-left/kinship/kinship",
+    "pages/index/menu-left/branches/branches",
+    "pages/index/menu-left/generation-poems/generation-poems",
 
     "pages/index/menu-right/menu-right",
     "pages/index/menu-right/content-det/content-det"
@@ -42,6 +46,6 @@
     "van-sidebar": "@vant/weapp/sidebar/index",
     "van-sidebar-item": "@vant/weapp/sidebar-item/index",
     "van-empty": "@vant/weapp/empty/index",
-		"van-action-sheet": "@vant/weapp/action-sheet/index"
+    "van-action-sheet": "@vant/weapp/action-sheet/index"
   }
 }

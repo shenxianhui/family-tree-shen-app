@@ -1,0 +1,100 @@
+<view class="folio-page branches">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 枝繁叶茂</text>
+    <text class="folio-title">支系分布</text>
+    <text class="folio-subtitle">循支而下，看一脉开枝散叶</text>
+  </view>
+  <scroll-view
+    class="folio-scroll"
+    scroll-y
+    show-scrollbar="{{false}}"
+    scroll-top="{{scrollTop}}"
+    bindscroll="handleScroll"
+  >
+    <view class="folio-content">
+      <scroll-view
+        class="branch-breadcrumbs"
+        scroll-x
+        show-scrollbar="{{false}}"
+        scroll-into-view="crumb-{{activeId}}"
+      >
+        <view class="breadcrumb-track">
+          <view wx:for="{{breadcrumbs}}" wx:key="id" class="breadcrumb-item">
+            <text wx:if="{{index}}" class="breadcrumb-arrow" aria-hidden="true">›</text>
+            <text
+              id="crumb-{{item.id}}"
+              class="breadcrumb-label {{item.id === activeId ? 'breadcrumb-current' : ''}}"
+              aria-role="button"
+              data-id="{{item.id}}"
+              bindtap="selectBranch"
+              >{{item.name}}</text
+            >
+          </view>
+        </view>
+      </scroll-view>
+      <view class="branch-heading">
+        <view class="branch-heading-copy">
+          <text class="branch-name">{{activePerson.name}}一支</text>
+          <text class="folio-note"
+            >第{{activePerson.level}}世起 · 记载至第{{summary.lastLevel}}世</text
+          >
+        </view>
+        <text class="tool-link" aria-role="button" data-id="{{activeId}}" bindtap="viewPerson"
+          >阅小传</text
+        >
+      </view>
+      <view class="tool-metrics">
+        <view class="tool-metric"
+          ><text class="metric-value">{{summary.total}}</text
+          ><text class="metric-label">本支人数</text></view
+        >
+        <view class="tool-metric"
+          ><text class="metric-value">{{summary.male}}</text
+          ><text class="metric-label">男性</text></view
+        >
+        <view class="tool-metric"
+          ><text class="metric-value">{{summary.female}}</text
+          ><text class="metric-label">女性</text></view
+        >
+      </view>
+      <view class="folio-section-heading">
+        <text class="folio-section-title"
+          >{{branches.length ? '下分 ' + branches.length + ' 支' : '后续记载'}}</text
+        >
+        <text wx:if="{{activeId !== 0}}" class="tool-link" aria-role="button" bindtap="goUp"
+          >返回上支</text
+        >
+      </view>
+      <view
+        wx:for="{{branches}}"
+        wx:key="id"
+        class="branch-row"
+        hover-class="folio-row-active"
+        aria-role="button"
+        aria-label="{{item.name}}一支，{{item.total}}人，进入查阅"
+        data-id="{{item.id}}"
+        bindtap="selectBranch"
+      >
+        <view class="branch-row-heading">
+          <view class="branch-row-copy">
+            <text class="row-title">{{item.name}}</text>
+            <text class="branch-meta">第{{item.level}}世起 · 记载至第{{item.lastLevel}}世</text>
+          </view>
+          <view class="branch-population"
+            ><text class="branch-count">{{item.total}}</text
+            ><text class="branch-count-unit">人</text></view
+          >
+          <view class="folio-arrow" aria-hidden="true"></view>
+        </view>
+        <view class="branch-bar-track" aria-hidden="true"
+          ><view class="branch-bar" style="width: {{item.percentage}}%;"></view
+        ></view>
+      </view>
+      <view wx:if="{{!branches.length}}" class="tool-empty">
+        <text class="tool-empty-title">本支暂无后续记载</text>
+        <text class="folio-note">可返回上支，继续查阅其他分支。</text>
+      </view>
+      <text class="tool-introduction">各支人数包含该支起始族人及其谱载后人。</text>
+    </view>
+  </scroll-view>
+</view>

@@ -6,23 +6,29 @@
   </view>
   <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
     <view class="folio-content">
-      <view class="people-menu">
-        <view
-          wx:for="{{list}}"
-          wx:key="page"
-          class="people-entry"
-          aria-role="button"
-          aria-label="{{item.name}}，{{item.description}}"
-          hover-class="folio-row-active"
-          bindtap="handleBtn"
-          data-data="{{item}}"
-        >
-          <text class="entry-number">{{item.number}}</text>
-          <view class="entry-copy">
-            <text class="row-title">{{item.name}}</text>
-            <text class="entry-description">{{item.description}}</text>
+      <view wx:for="{{sections}}" wx:for-item="section" wx:key="title" class="menu-section">
+        <view class="menu-section-heading">
+          <text class="menu-section-title">{{section.title}}</text>
+          <view class="menu-section-rule" aria-hidden="true"></view>
+        </view>
+        <view class="people-menu">
+          <view
+            wx:for="{{section.entries}}"
+            wx:key="page"
+            class="people-entry"
+            aria-role="button"
+            aria-label="{{item.name}}，{{item.description}}"
+            hover-class="folio-row-active"
+            bindtap="handleBtn"
+            data-page="{{item.page}}"
+          >
+            <text class="entry-number">{{item.number}}</text>
+            <view class="entry-copy">
+              <text class="row-title">{{item.name}}</text>
+              <text class="entry-description">{{item.description}}</text>
+            </view>
+            <view class="folio-arrow" aria-hidden="true"></view>
           </view>
-          <view class="folio-arrow" aria-hidden="true"></view>
         </view>
       </view>
       <text class="folio-footer">一脉相连 · 亲族有名</text>

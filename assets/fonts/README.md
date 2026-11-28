@@ -1,6 +1,6 @@
 # 族谱标题字体
 
-`home-entry.ttf` 是 Ma Shan Zheng（马善政毛笔楷书）的字体子集，包含主页入口、族人页面标题和文史篇目标题所需的 65 个字符。
+`home-entry.ttf` 是 Ma Shan Zheng（马善政毛笔楷书）的字体子集，包含主页入口、族人菜单、寻根工具页面和文史篇目标题所需的 79 个字符。
 
 字体通过 Google Fonts 的 `text` 参数取得，内嵌于 `../css/home-entry-font.wxss`，供主页的「族人」「族谱」「文史」入口及内部标题使用，无需在运行时联网加载。
 

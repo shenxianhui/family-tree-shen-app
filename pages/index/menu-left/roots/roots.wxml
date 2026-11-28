@@ -1,0 +1,46 @@
+<view class="folio-page roots">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 溯本寻根</text>
+    <text class="folio-title">寻根溯源</text>
+    <text class="folio-subtitle">从一人之名，寻一脉来处</text>
+  </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <person-lookup
+        label="选择要寻根的族人"
+        selected-id="{{selectedId}}"
+        bind:select="selectPerson"
+      />
+      <view wx:if="{{lineage.length}}">
+        <view class="folio-section-heading">
+          <text class="folio-section-title">上溯世系</text>
+          <text class="folio-note">自始祖起共 {{lineage.length}} 世</text>
+        </view>
+        <view class="timeline">
+          <view
+            wx:for="{{lineage}}"
+            wx:key="id"
+            class="lineage-item {{item.id === selectedId ? 'lineage-selected' : ''}}"
+            hover-class="folio-row-active"
+            aria-role="button"
+            aria-label="{{item.name}}，第{{item.level}}世，查看族人小传"
+            bindtap="viewPerson"
+            data-id="{{item.id}}"
+          >
+            <view class="lineage-pin" aria-hidden="true"></view>
+            <view class="lineage-copy">
+              <text class="lineage-name">{{item.name}}</text>
+              <text class="lineage-meta">第{{item.level}}世{{item.lineageLabel}}</text>
+            </view>
+            <view class="folio-arrow" aria-hidden="true"></view>
+          </view>
+        </view>
+        <text class="folio-footer">一代一脉 · 源远流长</text>
+      </view>
+      <view wx:else class="tool-empty">
+        <text class="tool-empty-title">循名寻根，一脉相连</text>
+        <text class="folio-note">选择族人后，展开由始祖至本人的完整世系。</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

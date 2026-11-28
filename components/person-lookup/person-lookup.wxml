@@ -1,0 +1,69 @@
+<view class="lookup">
+  <text class="lookup-label">{{label}}</text>
+  <view wx:if="{{selectedPerson}}" class="lookup-selected">
+    <view class="selected-copy">
+      <text class="selected-name">{{selectedPerson.name}}</text>
+      <text class="selected-meta"
+        >第{{selectedPerson.level}}世 · {{selectedPerson.parentName === '始祖' ? '始祖' : '父亲：' +
+        selectedPerson.parentName}}</text
+      >
+    </view>
+    <text class="lookup-change" aria-role="button" bindtap="clearSelection">更换</text>
+  </view>
+  <view wx:else>
+    <view class="lookup-input-row">
+      <view class="lookup-search-icon" aria-hidden="true"></view>
+      <input
+        class="lookup-input"
+        value="{{query}}"
+        placeholder="{{placeholder}}"
+        placeholder-class="lookup-placeholder"
+        confirm-type="search"
+        bindinput="changeSearch"
+        bindconfirm="finishSearch"
+      />
+    </view>
+    <view wx:if="{{query}}" class="lookup-result-area">
+      <text class="lookup-summary"
+        >{{resultCount ? '找到 ' + resultCount + ' 位族人，请选择' :
+        '暂未找到匹配族人，请换个姓名'}}</text
+      >
+      <scroll-view
+        wx:if="{{results.length}}"
+        class="lookup-results"
+        style="height: {{results.length > 4 ? 416 : results.length * 104}}rpx;"
+        scroll-y
+        show-scrollbar="{{false}}"
+        lower-threshold="60"
+        bindscrolltolower="loadMore"
+      >
+        <view
+          wx:for="{{results}}"
+          wx:key="id"
+          class="lookup-result"
+          hover-class="lookup-hover"
+          aria-role="button"
+          aria-label="{{item.name}}，第{{item.level}}世，{{item.parentName === '始祖' ? '始祖' : '父亲' + item.parentName}}"
+          data-id="{{item.id}}"
+          bindtap="selectPerson"
+        >
+          <view class="result-copy">
+            <text class="result-name">{{item.name}}</text>
+            <text class="result-meta"
+              >第{{item.level}}世 · {{item.parentName === '始祖' ? '始祖' : '父亲：' +
+              item.parentName}}</text
+            >
+          </view>
+          <text class="result-select">选择</text>
+        </view>
+        <text
+          wx:if="{{results.length < resultCount}}"
+          class="lookup-more"
+          aria-role="button"
+          bindtap="loadMore"
+          >继续查找</text
+        >
+      </scroll-view>
+    </view>
+  </view>
+</view>

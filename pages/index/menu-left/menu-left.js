@@ -1,76 +1,69 @@
 Page({
   data: {
-    list: [
+    sections: [
       {
-        name: '族人名录',
-        number: '壹',
-        description: '按姓名、世代查阅族人',
-        page: '/pages/index/menu-left/classify/classify',
+        title: '查阅族人',
+        entries: [
+          {
+            name: '族人名录',
+            number: '壹',
+            description: '按姓名、世代查阅族人',
+            page: '/pages/index/menu-left/classify/classify',
+          },
+          {
+            name: '世代概览',
+            number: '贰',
+            description: '一览各世人数与男女分布',
+            page: '/pages/index/menu-left/statistics/statistics',
+          },
+        ],
       },
       {
-        name: '世代概览',
-        number: '贰',
-        description: '一览各世人数与男女分布',
-        page: '/pages/index/menu-left/statistics/statistics',
+        title: '寻根问亲',
+        entries: [
+          {
+            name: '寻根溯源',
+            number: '叁',
+            description: '展开从始祖至本人的完整世系',
+            page: '/pages/index/menu-left/roots/roots',
+          },
+          {
+            name: '亲缘查询',
+            number: '肆',
+            description: '查找两位族人的共同祖先',
+            page: '/pages/index/menu-left/kinship/kinship',
+          },
+        ],
+      },
+      {
+        title: '支系传承',
+        entries: [
+          {
+            name: '支系分布',
+            number: '伍',
+            description: '循支查阅后人，了解各支人数',
+            page: '/pages/index/menu-left/branches/branches',
+          },
+          {
+            name: '字辈韵歌',
+            number: '陆',
+            description: '查阅两支字辈，重读题名韵歌',
+            page: '/pages/index/menu-left/generation-poems/generation-poems',
+          },
+        ],
       },
     ],
   },
 
-  watch: {},
+  handleBtn(event) {
+    wx.navigateTo({ url: event.currentTarget.dataset.page });
+  },
 
-  /* 生命周期 */
-  // 页面创建时执行
-  // onLoad(options) {},
-
-  // 页面出现在前台时执行
-  // onShow() {},
-
-  // 页面首次渲染完毕时执行
-  // onReady() {},
-
-  // 页面从前台变为后台时执行
-  // onHide() {},
-
-  // 页面销毁时执行
-  // onUnload() {},
-
-  // 触发下拉刷新时执行
-  // onPullDownRefresh() {},
-
-  // 页面触底时执行
-  // onReachBottom() {},
-
-  // 页面被用户分享时执行
   onShareAppMessage() {
-    return {
-      title: '申氏族谱',
-      path: '/pages/index/index',
-    };
+    return { title: '申氏族谱', path: '/pages/index/index' };
   },
 
-  // 分享朋友圈
   onShareTimeline() {
-    return {
-      title: '申氏族谱',
-      query: '/pages/index/index',
-    };
-  },
-
-  // 页面滚动时执行
-  // onPageScroll() {},
-
-  // 页面尺寸变化时执行
-  // onResize() {},
-
-  // tab 点击时执行
-  // onTabItemTap(item) {},
-
-  /* 事件响应函数 */
-  handleBtn(evt) {
-    const { data } = evt.currentTarget.dataset;
-
-    wx.navigateTo({
-      url: data.page,
-    });
+    return { title: '申氏族谱', query: '/pages/index/index' };
   },
 });

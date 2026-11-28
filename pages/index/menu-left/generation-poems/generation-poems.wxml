@@ -1,0 +1,33 @@
+<view class="folio-page generation-poems">
+  <view class="folio-heading">
+    <text class="folio-kicker">族人 · 以字承家</text>
+    <text class="folio-title">字辈韵歌</text>
+    <text class="folio-subtitle">字承世序，名寄家风</text>
+  </view>
+  <scroll-view class="folio-scroll" scroll-y show-scrollbar="{{false}}">
+    <view class="folio-content">
+      <text class="tool-introduction">查阅申小屯与郭胡疃两支的字辈记载。</text>
+      <view wx:for="{{poems}}" wx:for-item="poem" wx:key="title" class="poem-section">
+        <view class="poem-heading">
+          <text class="poem-title">{{poem.place}}</text>
+          <text class="folio-note">{{poem.description}}</text>
+        </view>
+        <view wx:for="{{poem.verses}}" wx:for-item="verse" wx:key="content" class="verse-block">
+          <text class="verse-title">{{verse.title || '辈分韵歌'}}</text>
+          <text class="verse-content" user-select>{{verse.content}}</text>
+        </view>
+        <view
+          class="poem-original"
+          aria-role="button"
+          hover-class="folio-row-active"
+          data-index="{{index}}"
+          bindtap="readOriginal"
+        >
+          <text>查阅韵歌原文与说明</text>
+          <view class="folio-arrow" aria-hidden="true"></view>
+        </view>
+      </view>
+      <text class="folio-footer">以字联宗 · 世序长存</text>
+    </view>
+  </scroll-view>
+</view>
