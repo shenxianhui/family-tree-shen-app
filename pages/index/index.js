@@ -1,8 +1,9 @@
-import { isUnlocked, openPrivatePage, restoreAccess } from '../../utils/privacy';
+import { openPrivatePage } from '../../utils/privacy';
 
 Page({
   data: {
-    unlocked: false,
+    // 沿数据文件重命名前的 Git 历史追溯，首次收录于 2021 年。
+    collectionYear: 2021,
     navigationStyle: 'padding-top: 24px; height: 68px;',
     motionPaused: false,
     birds: [
@@ -46,8 +47,6 @@ Page({
   },
 
   onShow() {
-    restoreAccess();
-    this.setData({ unlocked: isUnlocked() });
     if (this.data.motionPaused) this.setData({ motionPaused: false });
   },
 
@@ -71,14 +70,14 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '申氏族谱',
+      title: '申脉承源',
       path: '/pages/index/index',
     };
   },
 
   onShareTimeline() {
     return {
-      title: '申氏族谱',
+      title: '申脉承源',
       query: '/pages/index/index',
     };
   },

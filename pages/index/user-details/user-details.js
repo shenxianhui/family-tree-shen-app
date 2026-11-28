@@ -42,7 +42,7 @@ privatePage({
   // 页面被用户分享时执行
   onShareAppMessage() {
     return {
-      title: '申氏族谱',
+      title: '申脉承源',
       path: '/pages/index/index',
     };
   },
@@ -50,7 +50,7 @@ privatePage({
   // 分享朋友圈
   onShareTimeline() {
     return {
-      title: '申氏族谱',
+      title: '申脉承源',
       query: '/pages/index/index',
     };
   },

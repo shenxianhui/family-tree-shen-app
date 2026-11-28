@@ -33,8 +33,8 @@
 
         <view class="cover-hero">
           <view class="cover-heading">
-            <view class="cover-title" aria-label="申氏族谱">
-              <text>申</text><text>氏</text><text>族</text><text>谱</text>
+            <view class="cover-title" aria-label="申脉承源">
+              <text>申</text><text>脉</text><text>承</text><text>源</text>
             </view>
             <view class="cover-inscription">
               <view class="inscription-text"
@@ -80,9 +80,7 @@
             <text class="entry-title">文史</text>
           </view>
         </view>
-        <view wx:if="{{unlocked}}" class="access-status">
-          <text class="access-label">本机已解锁</text>
-        </view>
+        <text class="collection-note">{{collectionYear}} 年收录</text>
       </view>
     </view>
   </scroll-view>
