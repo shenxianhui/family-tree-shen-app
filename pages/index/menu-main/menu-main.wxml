@@ -1,143 +1,139 @@
-<view class="tree">
-  <view class="page-heading">
-    <view class="heading-copy">
-      <view class="family-seal">申</view>
-      <view class="heading-titles">
-        <text class="heading-title">世系长卷</text>
-        <text class="heading-subtitle">同根同源 · 世代相承</text>
-      </view>
+<view class="folio-page tree">
+  <canvas
+    id="family-tree"
+    type="2d"
+    class="family-canvas"
+    bindtouchstart="onTouchStart"
+    catchtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchCancel"
+  ></canvas>
+
+  <view wx:if="{{loading || errorText}}" class="canvas-message">
+    <view wx:if="{{!errorText}}" class="loading-symbol"></view>
+    <text class="message-title">{{errorText ? '暂时无法展开族谱' : '正在展开族谱'}}</text>
+    <text wx:if="{{errorText}}" class="message-description">{{errorText}}</text>
+    <button wx:if="{{errorText}}" class="retry-button" size="mini" bindtap="initCanvas">
+      重新加载
+    </button>
+  </view>
+
+  <view class="tree-navigation" style="{{navigationStyle}}">
+    <button
+      class="navigation-button back-button"
+      hover-class="navigation-hover"
+      aria-label="返回上一页"
+      bindtap="goBack"
+    >
+      <view class="back-icon" aria-hidden="true"></view>
+    </button>
+    <text class="navigation-title">族谱</text>
+    <view class="navigation-divider" aria-hidden="true"></view>
+    <button
+      class="navigation-button {{searchOpen ? 'navigation-selected' : ''}}"
+      hover-class="navigation-hover"
+      aria-label="{{searchOpen ? '关闭寻人搜索' : '搜索族人'}}"
+      bindtap="toggleSearch"
+    >
+      <view class="search-icon" aria-hidden="true"></view>
+    </button>
+  </view>
+
+  <view
+    wx:if="{{!searchOpen}}"
+    class="tree-stats"
+    style="{{statsStyle}}"
+    aria-label="{{totalCount}}位族人，{{generationCount}}世传承"
+  >
+    <view class="stat-item">
+      <text class="stat-value">{{totalCount}}</text>
+      <text class="stat-label">位族人</text>
     </view>
-    <view class="family-stats">
-      <view class="stat-item">
-        <text class="stat-value">{{totalCount}}</text>
-        <text class="stat-label">位族人</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-value">{{generationCount}}</text>
-        <text class="stat-label">世传承</text>
-      </view>
+    <view class="stat-divider" aria-hidden="true"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{generationCount}}</text>
+      <text class="stat-label">世传承</text>
     </view>
   </view>
 
-  <view class="search-bar">
-    <view class="search-icon"></view>
-    <input
-      class="search-input"
-      value="{{searchVal}}"
-      placeholder="输入姓名，寻访族人"
-      placeholder-class="search-placeholder"
-      confirm-type="search"
-      adjust-position="{{false}}"
-      bindinput="changeSearch"
-      bindconfirm="searchPeople"
-    />
-    <text wx:if="{{searchVal}}" class="search-clear" bindtap="clearSearch">清除</text>
-    <text wx:else class="search-caption">寻亲</text>
+  <view wx:if="{{!searchOpen}}" class="view-actions" style="{{actionsStyle}}">
+    <button
+      class="view-action"
+      hover-class="view-action-hover"
+      aria-label="回到始祖"
+      bindtap="resetView"
+    >
+      <view class="origin-icon" aria-hidden="true"><view class="origin-dot"></view></view>
+    </button>
+    <view class="action-divider" aria-hidden="true"></view>
+    <button
+      class="view-action"
+      hover-class="view-action-hover"
+      aria-label="全谱概览"
+      bindtap="showFullTree"
+    >
+      <view class="overview-icon" aria-hidden="true"><view class="overview-center"></view></view>
+    </button>
   </view>
 
-  <view class="canvas-heading">
-    <view class="section-caption">
-      <view class="section-mark"></view>
-      <text>族人世系</text>
-    </view>
-    <view class="legend">
-      <view class="legend-item"><view class="legend-dot male"></view><text>男</text></view>
-      <view class="legend-item"><view class="legend-dot female"></view><text>女</text></view>
-    </view>
-  </view>
-
-  <view class="canvas-wrap">
-    <canvas
-      id="family-tree"
-      type="2d"
-      class="family-canvas"
-      bindtouchstart="onTouchStart"
-      catchtouchmove="onTouchMove"
-      bindtouchend="onTouchEnd"
-      bindtouchcancel="onTouchCancel"
-    ></canvas>
-    <view wx:if="{{loading || errorText}}" class="canvas-message">
-      <view wx:if="{{!errorText}}" class="loading-symbol"></view>
-      <text class="message-title">{{errorText ? '暂时无法展开长卷' : '正在展开世系长卷'}}</text>
-      <text class="message-description">{{errorText || '一脉相连，世代相承'}}</text>
-      <button wx:if="{{errorText}}" class="retry-button" size="mini" bindtap="initCanvas">
-        重新加载
-      </button>
-    </view>
-    <view wx:if="{{searchVal}}" class="search-panel">
-      <view class="search-summary">
-        {{searching ? '正在寻访…' : searchCount ? '找到 ' + searchCount + ' 位族人，点击定位' :
-        '暂未找到匹配的族人'}}
-      </view>
-      <scroll-view
-        wx:if="{{searchResults.length}}"
-        class="search-list"
-        style="height: {{searchResults.length > 4 ? 520 : searchResults.length * 130}}rpx;"
-        scroll-y
-        lower-threshold="60"
-        bindscrolltolower="loadMoreResults"
+  <view wx:if="{{searchOpen}}" class="search-panel" style="{{searchPanelStyle}}">
+    <view class="search-bar">
+      <view class="search-icon" aria-hidden="true"></view>
+      <input
+        class="search-input"
+        value="{{searchVal}}"
+        focus="{{searchFocused}}"
+        placeholder="输入姓名，定位族人"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        adjust-position="{{false}}"
+        bindinput="changeSearch"
+        bindconfirm="searchPeople"
+      />
+      <text wx:if="{{searchVal}}" class="search-clear" aria-role="button" bindtap="clearSearch"
+        >清除</text
       >
-        <view
-          wx:for="{{searchResults}}"
-          wx:key="id"
-          class="search-result"
-          hover-class="result-hover"
-          data-id="{{item.id}}"
-          bindtap="locatePerson"
-        >
-          <view class="result-avatar {{item.female ? 'female' : ''}}">{{item.initial}}</view>
-          <view class="result-content">
-            <text class="result-name">{{item.name}}</text>
-            <text class="result-info"
-              >第{{item.level}}世 · {{item.parent === '始祖' ? '始祖' : '父亲：' +
-              item.parent}}</text
-            >
-          </view>
-          <view class="result-locate">定位 <text class="result-arrow">›</text></view>
-        </view>
-        <view
-          wx:if="{{searchCount > searchResults.length}}"
-          class="search-more"
-          bindtap="loadMoreResults"
-        >
-          查看更多族人
-        </view>
-      </scroll-view>
+      <text class="search-close" aria-role="button" bindtap="closeSearch">收起</text>
     </view>
-  </view>
-
-  <view class="controls">
-    <view class="toolbar">
-      <view class="zoom-controls">
-        <button
-          class="zoom-button"
-          hover-class="button-hover"
-          aria-label="缩小族谱"
-          data-factor="0.8"
-          bindtap="changeZoom"
-        >
-          −
-        </button>
-        <text class="scale-label">{{scaleLabel}}%</text>
-        <button
-          class="zoom-button"
-          hover-class="button-hover"
-          aria-label="放大族谱"
-          data-factor="1.25"
-          bindtap="changeZoom"
-        >
-          +
-        </button>
+    <view wx:if="{{searchVal}}" class="search-summary">
+      {{searching ? '正在寻访…' : searchCount ? '找到 ' + searchCount + ' 位族人' :
+      '暂未找到匹配的族人'}}
+    </view>
+    <scroll-view
+      wx:if="{{searchResults.length}}"
+      class="search-list"
+      style="height: {{searchResults.length > 3 ? 336 : searchResults.length * 112}}rpx;"
+      scroll-y
+      show-scrollbar="{{false}}"
+      lower-threshold="60"
+      bindscrolltolower="loadMoreResults"
+    >
+      <view
+        wx:for="{{searchResults}}"
+        wx:key="id"
+        class="search-result"
+        hover-class="result-hover"
+        aria-role="button"
+        aria-label="{{item.name}}，第{{item.level}}世，定位到族谱"
+        data-id="{{item.id}}"
+        bindtap="locatePerson"
+      >
+        <view class="result-content">
+          <text class="result-name">{{item.name}}</text>
+          <text class="result-info"
+            >第{{item.level}}世 · {{item.parent === '始祖' ? '始祖' : '父亲：' + item.parent}}</text
+          >
+        </view>
+        <view class="result-locate">定位 <text class="result-arrow">›</text></view>
       </view>
-      <view class="toolbar-divider"></view>
-      <button class="tool-button" hover-class="button-hover" bindtap="resetView">
-        <view class="locate-icon"></view><text>归位</text>
-      </button>
-      <button class="tool-button primary-button" hover-class="primary-hover" bindtap="showFullTree">
-        <view class="overview-icon"></view><text>全谱</text>
-      </button>
-    </view>
-    <view class="gesture-tip">单指拖动 · 双指缩放 · 点击姓名查看资料</view>
+      <view
+        wx:if="{{searchCount > searchResults.length}}"
+        class="search-more"
+        aria-role="button"
+        bindtap="loadMoreResults"
+      >
+        查看更多族人
+      </view>
+    </scroll-view>
   </view>
 </view>

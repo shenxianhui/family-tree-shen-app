@@ -1,9 +1,9 @@
 {
   "usingComponents": {},
   "disableScroll": true,
-  "navigationStyle": "default",
+  "navigationStyle": "custom",
   "navigationBarTitleText": "申氏族谱",
-  "navigationBarBackgroundColor": "#f6f2e9",
+  "navigationBarBackgroundColor": "#f7f4eb",
   "navigationBarTextStyle": "black",
-  "backgroundColor": "#f6f2e9"
+  "backgroundColor": "#f7f4eb"
 }

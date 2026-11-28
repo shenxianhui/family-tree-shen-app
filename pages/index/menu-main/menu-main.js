@@ -14,9 +14,14 @@ Page({
   data: {
     loading: true,
     errorText: '',
+    navigationStyle: '',
+    searchPanelStyle: '',
+    statsStyle: '',
+    actionsStyle: '',
     totalCount: 0,
     generationCount: 0,
-    scaleLabel: 100,
+    searchOpen: false,
+    searchFocused: false,
     searchVal: '',
     searching: false,
     searchResults: [],
@@ -24,6 +29,7 @@ Page({
   },
 
   onLoad() {
+    this.updateNavigationLayout();
     this._nodes = createFamilyTree(ancestors);
     this._matches = [];
     this.setData({
@@ -48,12 +54,12 @@ Page({
   },
 
   onResize() {
+    this.updateNavigationLayout();
     if (!this._renderer) return;
     this.measureCanvas(result => {
       this._canvasRect = result;
       this._gesture = null;
       this._renderer.resize(result.width, result.height);
-      this.updateScaleLabel();
     });
   },
 
@@ -74,6 +80,49 @@ Page({
 
   onShareTimeline() {
     return { title: '申氏族谱', query: '/pages/index/index' };
+  },
+
+  updateNavigationLayout() {
+    const systemInfo = wx.getSystemInfoSync();
+    const statusBarHeight = systemInfo.statusBarHeight || 20;
+    const menuButton = wx.getMenuButtonBoundingClientRect();
+    const menuTop = menuButton.top || statusBarHeight + 6;
+    const menuHeight = menuButton.height || 32;
+    const navigationHeight = Math.max(36, menuHeight);
+    const navigationTop = Math.max(statusBarHeight, menuTop + (menuHeight - navigationHeight) / 2);
+    const safeArea = systemInfo.safeArea;
+    const left = Math.max(12, (safeArea ? safeArea.left : 0) + 12);
+    const right = Math.max(12, (safeArea ? systemInfo.windowWidth - safeArea.right : 0) + 12);
+    const rightEdge = menuButton.left || systemInfo.windowWidth - 100;
+    const searchTop = Math.max(menuTop + menuHeight, navigationTop + navigationHeight) + 12;
+    this._canvasTopInset = searchTop;
+    this.setData({
+      navigationStyle: `top: ${navigationTop}px; left: ${left}px; height: ${navigationHeight}px; max-width: ${Math.max(0, rightEdge - left - 12)}px;`,
+      searchPanelStyle: `top: ${searchTop}px; left: ${left}px; right: ${right}px; max-height: calc(100% - ${searchTop + 24}px);`,
+      statsStyle: `top: ${searchTop}px; right: ${right}px;`,
+      actionsStyle: `right: ${right}px;`,
+    });
+  },
+
+  goBack() {
+    wx.navigateBack({
+      fail: () => wx.reLaunch({ url: '/pages/index/index' }),
+    });
+  },
+
+  toggleSearch() {
+    if (this.data.searchOpen) {
+      this.closeSearch();
+      return;
+    }
+    this._gesture = null;
+    this.setData({ searchOpen: true, searchFocused: true });
+  },
+
+  closeSearch() {
+    this.clearSearch();
+    this.setData({ searchOpen: false, searchFocused: false });
+    wx.hideKeyboard();
   },
 
   measureCanvas(callback) {
@@ -113,36 +162,20 @@ Page({
 
   resetView() {
     if (!this._renderer) return;
+    this._gesture = null;
     const renderer = this._renderer;
     const root = renderer.layout.byId[0];
     renderer.fitted = false;
     renderer.scale = Math.min(1, (renderer.width - 48) / NODE_WIDTH);
     renderer.x = (renderer.width - NODE_WIDTH * renderer.scale) / 2 - root.x * renderer.scale;
-    renderer.y = 24 + (NODE_HEIGHT / 2 - root.y) * renderer.scale;
+    renderer.y = (this._canvasTopInset || 0) + 16 + (NODE_HEIGHT / 2 - root.y) * renderer.scale;
     this._renderer.requestDraw();
-    this.updateScaleLabel();
   },
 
   showFullTree() {
     if (!this._renderer) return;
+    this._gesture = null;
     this._renderer.fitToView();
-    this.updateScaleLabel();
-  },
-
-  changeZoom(event) {
-    const renderer = this._renderer;
-    if (!renderer) return;
-    renderer.zoom(renderer.scale * Number(event.currentTarget.dataset.factor), {
-      x: renderer.width / 2,
-      y: renderer.height / 2,
-    });
-    this.updateScaleLabel();
-  },
-
-  updateScaleLabel() {
-    const percentage = this._renderer.scale * 100;
-    const scaleLabel = Number(percentage < 1 ? percentage.toPrecision(2) : percentage.toFixed(1));
-    if (scaleLabel !== this.data.scaleLabel) this.setData({ scaleLabel });
   },
 
   changeSearch(event) {
@@ -169,8 +202,6 @@ Page({
     return this._matches.slice(0, limit).map(node => ({
       id: node.id,
       name: node.name,
-      initial: node.nameCharacters[0],
-      female: node.sex === 2,
       level: node.level,
       parent: node.parentId === null ? '始祖' : this._nodes[node.parentId].name,
     }));
@@ -194,9 +225,7 @@ Page({
     const id = Number(event.currentTarget.dataset.id);
     this._renderer.selectedId = id;
     this._renderer.focus(id, true);
-    this.updateScaleLabel();
-    this.clearSearch();
-    wx.hideKeyboard();
+    this.closeSearch();
   },
 
   touchPoint(touch) {
@@ -218,6 +247,11 @@ Page({
 
   onTouchStart(event) {
     if (!this._renderer) return;
+    if (this.data.searchOpen) {
+      this.closeSearch();
+      this.startGesture(event.touches, true);
+      return;
+    }
     this.startGesture(event.touches, !!this._gesture);
   },
 
@@ -270,7 +304,6 @@ Page({
       return;
     }
     this._gesture = null;
-    this.updateScaleLabel();
     if (gesture.moved || gesture.pinched || Date.now() - gesture.startedAt > 600) return;
     const touch = event.changedTouches && event.changedTouches[0];
     if (!touch) return;
@@ -287,6 +320,5 @@ Page({
 
   onTouchCancel() {
     this._gesture = null;
-    if (this._renderer) this.updateScaleLabel();
   },
 });
