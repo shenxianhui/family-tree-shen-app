@@ -1,5 +1,9 @@
 @import './home-entry-font.wxss';
 
+page {
+  background-color: #f7f4eb;
+}
+
 .folio-page {
   position: relative;
   display: flex;
@@ -9,7 +13,6 @@
   overflow: hidden;
   color: #344b3d;
   background-color: #f7f4eb;
-  background-image: linear-gradient(115deg, rgba(223, 216, 192, 0.16), transparent 55%);
 }
 
 .folio-page::before {
