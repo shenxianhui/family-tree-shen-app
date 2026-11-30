@@ -53,10 +53,10 @@ privatePage({
   },
 
   onShareAppMessage() {
-    return { title: '申脉承源', path: '/pages/index/index' };
+    return { title: '申氏族谱', path: '/pages/index/index' };
   },
 
   onShareTimeline() {
-    return { title: '申脉承源', query: '/pages/index/index' };
+    return { title: '申氏族谱', query: '/pages/index/index' };
   },
 });

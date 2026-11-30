@@ -346,7 +346,7 @@
   flex-direction: column;
   align-items: center;
   color: #304438;
-  font-family: 'HomeEntryCalligraphy', 'STKaiti', 'KaiTi', 'Songti SC', serif;
+  font-family: myFont, 'STKaiti', 'KaiTi', 'Songti SC', serif;
   font-size: 96rpx;
   font-weight: 400;
   line-height: 1.2;
