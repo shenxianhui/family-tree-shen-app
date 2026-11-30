@@ -1,4 +1,7 @@
 const CryptoJS = require('./vendor/crypto-js');
+const WORKER_START_TIMEOUT = 3000;
+const WORKER_COMPUTE_TIMEOUT = 60000;
+const DERIVATION_TIMEOUT = 120000;
 let activeDerivation = null;
 
 function hmac(secret, value) {
@@ -17,53 +20,124 @@ function equalMac(left, right) {
 export function deriveIdentityKey(password, derivation) {
   cancelIdentityDerivation();
   return new Promise((resolve, reject) => {
-    let worker;
-    let timeout;
-    try {
-      worker = wx.createWorker('workers/identity.js');
-      const finish = (error, value) => {
-        if (!activeDerivation || activeDerivation.worker !== worker) return;
-        activeDerivation = null;
-        clearTimeout(timeout);
-        worker.terminate();
-        if (error) reject(error);
-        else {
-          try {
-            resolve(parseKey(value));
-          } catch (parseError) {
-            reject(parseError);
-          }
+    const pending = { worker: null, timer: null, timeout: null, fallback: false, cancel: null };
+    activeDerivation = pending;
+    const stopWorker = () => {
+      const worker = pending.worker;
+      pending.worker = null;
+      if (worker) {
+        try {
+          worker.terminate();
+        } catch (error) {
+          // Worker 已退出时，仍需完成清理并允许再次核对。
         }
-      };
-      activeDerivation = { worker, reject, clear: () => clearTimeout(timeout) };
+      }
+    };
+    const finish = (error, key) => {
+      if (activeDerivation !== pending) return;
+      activeDerivation = null;
+      clearTimeout(pending.timer);
+      clearTimeout(pending.timeout);
+      stopWorker();
+      if (error) reject(error);
+      else resolve(key);
+    };
+    pending.cancel = () => finish(new Error('身份核对已取消。'));
+
+    let salt;
+    try {
+      salt = parseKey(derivation.salt);
+      if (!Number.isInteger(derivation.iterations) || derivation.iterations < 1) {
+        throw new Error('Invalid iterations');
+      }
+    } catch (error) {
+      finish(new Error('资料包的身份验证配置无效，请更新小程序后重试。'));
+      return;
+    }
+
+    const startFallback = () => {
+      if (activeDerivation !== pending || pending.fallback) return;
+      pending.fallback = true;
+      clearTimeout(pending.timer);
+      stopWorker();
+      try {
+        // 32 字节密钥只需一个 SHA-256 块，按时间片执行同样的 PBKDF2 迭代。
+        const hasher = CryptoJS.algo.HMAC.create(CryptoJS.algo.SHA256, password);
+        let intermediate = hasher.update(salt).finalize(CryptoJS.lib.WordArray.create([1]));
+        hasher.reset();
+        const key = intermediate.clone();
+        let iteration = 1;
+        const computeSlice = () => {
+          if (activeDerivation !== pending) return;
+          try {
+            const started = Date.now();
+            while (iteration < derivation.iterations) {
+              intermediate = hasher.finalize(intermediate);
+              hasher.reset();
+              for (let index = 0; index < key.words.length; index++) {
+                key.words[index] ^= intermediate.words[index];
+              }
+              iteration++;
+              if (iteration % 16 === 0 && Date.now() - started >= 12) break;
+            }
+            if (iteration === derivation.iterations) finish(null, key);
+            else pending.timer = setTimeout(computeSlice, 0);
+          } catch (error) {
+            finish(new Error('身份核对失败，请稍后重试。'));
+          }
+        };
+        pending.timer = setTimeout(computeSlice, 0);
+      } catch (error) {
+        finish(new Error('身份核对失败，请稍后重试。'));
+      }
+    };
+
+    pending.timeout = setTimeout(
+      () => finish(new Error('身份核对超时，请重试。')),
+      DERIVATION_TIMEOUT,
+    );
+    try {
+      const worker = wx.createWorker('workers/identity.js');
+      pending.worker = worker;
+      pending.timer = setTimeout(startFallback, WORKER_START_TIMEOUT);
       worker.onMessage(message => {
-        if (message.error) finish(new Error('身份核对失败。'));
-        else finish(null, message.key);
+        if (activeDerivation !== pending || pending.worker !== worker) return;
+        if (message && message.ready) {
+          clearTimeout(pending.timer);
+          pending.timer = setTimeout(startFallback, WORKER_COMPUTE_TIMEOUT);
+          try {
+            worker.postMessage({
+              password,
+              salt: derivation.salt,
+              iterations: derivation.iterations,
+            });
+          } catch (error) {
+            startFallback();
+          }
+          return;
+        }
+        try {
+          if (!message || message.error) throw new Error('Worker failed');
+          finish(null, parseKey(message.key));
+        } catch (error) {
+          startFallback();
+        }
       });
       if (typeof worker.onError === 'function') {
-        worker.onError(() => finish(new Error('身份核对失败，请重新打开后再试。')));
+        worker.onError(startFallback);
       }
       if (typeof worker.onProcessKilled === 'function') {
-        worker.onProcessKilled(() => finish(new Error('身份核对已中断，请重试。')));
+        worker.onProcessKilled(startFallback);
       }
-      timeout = setTimeout(() => finish(new Error('身份核对超时，请重试。')), 60000);
-      worker.postMessage({ password, salt: derivation.salt, iterations: derivation.iterations });
     } catch (error) {
-      if (worker) worker.terminate();
-      clearTimeout(timeout);
-      activeDerivation = null;
-      reject(new Error('无法启动身份核对，请升级微信后重试。'));
+      startFallback();
     }
   });
 }
 
 export function cancelIdentityDerivation() {
   if (!activeDerivation) return;
-  const pending = activeDerivation;
-  activeDerivation = null;
-  pending.clear();
-  pending.worker.terminate();
-  pending.reject(new Error('身份核对已取消。'));
+  activeDerivation.cancel();
 }
 
 export function accessLocator(key) {

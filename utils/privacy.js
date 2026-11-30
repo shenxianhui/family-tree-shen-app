@@ -109,8 +109,13 @@ export function unlockWithIdentity(name, year) {
           reject(new Error('姓名或出生年份与族谱记载不符，请核对后重试。'));
           return;
         }
-        const key = decryptEnvelope(envelope, identityKey, 'credential');
-        installSession(key);
+        let key;
+        try {
+          key = decryptEnvelope(envelope, identityKey, 'credential');
+          installSession(key);
+        } catch (error) {
+          throw new Error('资料读取失败，请更新小程序后重试。');
+        }
         restoreAttempted = true;
         let remembered = true;
         try {
@@ -124,7 +129,7 @@ export function unlockWithIdentity(name, year) {
         }
         resolve({ remembered });
       } catch (error) {
-        reject(new Error('暂时无法解锁资料，请重新打开小程序后再试。'));
+        reject(error);
       }
     }, 60);
   });

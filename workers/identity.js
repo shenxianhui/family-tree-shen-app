@@ -1,4 +1,4 @@
-const CryptoJS = require('./crypto-js');
+const CryptoJS = require('./crypto-js.js');
 
 worker.onMessage(message => {
   try {
@@ -12,3 +12,5 @@ worker.onMessage(message => {
     worker.postMessage({ error: true });
   }
 });
+
+worker.postMessage({ ready: true });

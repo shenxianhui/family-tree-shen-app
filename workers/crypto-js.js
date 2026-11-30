@@ -1,7 +1,7 @@
 (function (root, factory) {
-  if (typeof exports === 'object') {
+  if (typeof module === 'object' && module.exports) {
     // CommonJS
-    module.exports = exports = factory();
+    module.exports = factory();
   } else if (typeof define === 'function' && define.amd) {
     // AMD
     define([], factory);
@@ -1807,7 +1807,7 @@
             t += (b ^ c ^ d) + 0x6ed9eba1;
           } else if (i < 60) {
             t += ((b & c) | (b & d) | (c & d)) - 0x70e44324;
-          } else /* if (i < 80) */ {
+          } /* if (i < 80) */ else {
             t += (b ^ c ^ d) - 0x359d3e2a;
           }
 
@@ -2614,7 +2614,7 @@
             var bitPosition = (1 << j) - 1;
             if (bitPosition < 32) {
               roundConstantLsw ^= 1 << bitPosition;
-            } else /* if (bitPosition >= 32) */ {
+            } /* if (bitPosition >= 32) */ else {
               roundConstantMsw ^= 1 << (bitPosition - 32);
             }
           }
@@ -2739,7 +2739,7 @@
             if (rhoOffset < 32) {
               tMsw = (laneMsw << rhoOffset) | (laneLsw >>> (32 - rhoOffset));
               tLsw = (laneLsw << rhoOffset) | (laneMsw >>> (32 - rhoOffset));
-            } else /* if (rhoOffset >= 32) */ {
+            } /* if (rhoOffset >= 32) */ else {
               tMsw = (laneLsw << (rhoOffset - 32)) | (laneMsw >>> (64 - rhoOffset));
               tLsw = (laneMsw << (rhoOffset - 32)) | (laneLsw >>> (64 - rhoOffset));
             }
@@ -3934,7 +3934,7 @@
           // Reset block mode
           if (this._xformMode == this._ENC_XFORM_MODE) {
             modeCreator = mode.createEncryptor;
-          } else /* if (this._xformMode == this._DEC_XFORM_MODE) */ {
+          } /* if (this._xformMode == this._DEC_XFORM_MODE) */ else {
             modeCreator = mode.createDecryptor;
             // Keep at least one block in the buffer for unpadding
             this._minBufferSize = 1;
@@ -3965,7 +3965,7 @@
 
             // Process final blocks
             finalProcessedBlocks = this._process(!!'flush');
-          } else /* if (this._xformMode == this._DEC_XFORM_MODE) */ {
+          } /* if (this._xformMode == this._DEC_XFORM_MODE) */ else {
             // Process final blocks
             finalProcessedBlocks = this._process(!!'flush');
 
@@ -4498,8 +4498,8 @@
         var b2 = (word >> 8) & 0xff;
         var b3 = word & 0xff;
 
-        if (b1 === 0xff) // overflow b1
-        {
+        if (b1 === 0xff) {
+          // overflow b1
           b1 = 0;
           if (b2 === 0xff) {
             b2 = 0;
