@@ -7,6 +7,7 @@ const projectRoot = path.resolve(__dirname, '..');
 const keyFile = path.join(projectRoot, '.local-secrets', 'family-vault.json');
 const outputFile = path.join(projectRoot, 'assets', 'secure', 'family-vault.js');
 const ITERATIONS = 120000;
+const REVIEW_IDENTITY = JSON.stringify(['测试人员', '8888']);
 
 function readSource(filename) {
   const source = fs.readFileSync(path.join(projectRoot, filename), 'utf8');
@@ -136,13 +137,15 @@ async function main() {
   const { images, filenames } = protectImages(course);
   const identities = collectIdentities(ancestors);
   if (!identities.length) throw new Error('族谱中未找到可验证的姓名与出生年份。');
+  // 审核账号使用同样的密钥封装解锁资料，不写入族谱成员数据。
+  identities.push(REVIEW_IDENTITY);
   const secret = readOrCreateSecret();
   excludeSourceFiles(filenames);
   const key = Buffer.from(secret.key, 'base64');
   const salt = Buffer.from(secret.salt, 'base64');
   const access = {};
 
-  // 使用 Node 原生 PBKDF2 生成各族人的密钥封装，发布包不保存姓名、年份或主密钥。
+  // 使用 Node 原生 PBKDF2 生成族人及审核账号的密钥封装，发布包不保存姓名、年份或主密钥。
   for (let start = 0; start < identities.length; start += 8) {
     await Promise.all(
       identities.slice(start, start + 8).map(
